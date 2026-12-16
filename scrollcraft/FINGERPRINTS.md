@@ -29,6 +29,7 @@ changes only grammar and world will fail it.
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
 | tecneva (2026-12-16) | Rete a stazioni: persistent fixed world + editorial paper spreads scrolling over it | Fixed vertical station rail (8 stops, filled up to current) + header pill with lang switch and one CTA | 5-plane depth: grid, far constellation canvas, haze, headline, near-points canvas above the headline; camera dolly | world, world, paper, portal, silence, world-peak (330vh), paper, orange, world-close; 9 acts, ~17.4vh desktop | Camera settles on the lit hub city (Novara) beside the contact card and holds | Constellation reassembles into a dot map of Italy, hub ignites with routes to cities and an off-map origin | Technical drawing: graphite + paper, brand orange, 2D canvas points | Astro dev :4321 |
+| tecneva-v2 (2026-12-16) | Mappa viva a fianco: a living world that is never covered; every act is a column of solid panels, the world keeps the other half and changes state per act | Same station rail idea, now in a liquid-glass capsule with glass tags; liquid-glass header (light glass logo capsule, round glass lang button, orange-tinted glass CTA, soft scroll-edge fade) | Wordmark (brand orange, then grey) breaks into points that fly into the dot map of Italy, which then lies back in perspective with traffic running; pointer turns the map | hero, zoom-to-hub, quiet (dimmed), pinned peak (420vh), draw + heavy traffic, routes to job cities, rest; 7 acts, ~15.6vh desktop | The whole lit network comes to rest (traffic stops), every route out of the hub stays drawn beside the contact panel | Each service read lights its own web of points across the whole map in orange, earlier webs stay white, the full network flashes once at the end | Technical drawing: graphite, paper and orange panels, brand orange, 2D canvas points in perspective | Astro dev :4321 |
 
 
 ---
@@ -44,6 +45,11 @@ as a constraint, so writing them down is the whole point.
 - Close pattern **camera settles on the hub city and holds** (tecneva).
 - Signature **point cloud morphs into a country dot map, hub ignites** (tecneva).
 - Band **9 acts at ~17.4vh** (tecneva).
+- Grammar **Mappa viva a fianco** (world never covered, panels in a column) (tecneva-v2). Shares the station rail with tecneva.
+- Hero **wordmark breaks into points that become the country map** (tecneva-v2).
+- Close **the lit network comes to rest, all routes drawn** (tecneva-v2).
+- Signature **services light their own webs across the map until it is complete** (tecneva-v2).
+- Band **7 acts at ~15.6vh** (tecneva-v2).
 
 ---
 
