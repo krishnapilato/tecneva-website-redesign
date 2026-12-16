@@ -9,8 +9,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = copy[lang];
 const other: Lang = lang === 'it' ? 'en' : 'it';
-const home = lang === 'it' ? '/' : '/en/';
-const otherHome = other === 'it' ? '/' : '/en/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}${lang === 'it' ? '/' : '/en/'}`;
+const otherHome = `${base}${other === 'it' ? '/' : '/en/'}`;
 const stations = Object.entries(t.nav.stations);
 const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
@@ -33,7 +34,7 @@ const p = t.network.places;
 
   <header class="bar">
     <a class="bar-logo" href={home}>
-      <img src="/brand/logo-tecneva.png" width="255" height="50" alt="Tecneva, Software Development & Consulting" />
+      <img src={`${base}/brand/logo-tecneva.png`} width="255" height="50" alt="Tecneva, Software Development & Consulting" />
     </a>
     <div class="bar-actions">
       <a class="bar-lang" href={otherHome} hreflang={other} lang={other} aria-label={t.nav.switchLabel}>{t.nav.switchShort}</a>

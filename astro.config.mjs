@@ -5,7 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.tecneva.it',
+  // The GitHub Pages workflow sets these; locally and on the final domain the site lives at the root of www.tecneva.it.
+  site: process.env.PAGES_SITE || 'https://www.tecneva.it',
+  base: process.env.PAGES_BASE || '/',
   i18n: {
     locales: ['it', 'en'],
     defaultLocale: 'it',

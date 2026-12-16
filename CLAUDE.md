@@ -33,6 +33,8 @@ npm run build    # build statica in dist/
 npm run preview  # anteprima della build
 ```
 
+Deploy: ogni push su `main` pubblica su GitHub Pages (`.github/workflows/deploy.yml`). Lì il sito sta sotto `/<repo>/`, quindi i link interni usano sempre `import.meta.env.BASE_URL`, mai `/` fisso. Con un dominio proprio (`public/CNAME`) si tolgono `PAGES_SITE`/`PAGES_BASE` dal workflow.
+
 ## Struttura
 
 ```
