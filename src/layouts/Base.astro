@@ -69,6 +69,11 @@ const organization = {
         var set = function () { document.documentElement.classList.toggle('motion', q.matches); };
         set();
         q.addEventListener('change', set);
+        // The opening (wordmark into Italy) plays only from the top: hold the hero until motion.ts takes over.
+        if (q.matches && !location.hash) {
+          document.documentElement.classList.add('intro');
+          history.scrollRestoration = 'manual';
+        }
       })();
     </script>
   </head>

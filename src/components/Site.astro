@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon, { type IconName } from './Icon.astro';
 import { copy, contacts, positions, type Lang } from '../content/site';
 
 interface Props {
@@ -16,6 +17,19 @@ const stations = Object.entries(t.nav.stations);
 const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 const p = t.network.places;
+// One icon per line, in the order the list is written in site.ts.
+const useIcons: IconName[] = ['search', 'route', 'gauge', 'shield', 'euro'];
+const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person', info: 'info' };
+// Liquid glass lens: a displacement map that is neutral in the middle and pulls the backdrop inward near the rim,
+// so what passes behind a glass pill bends at its edges. Stretched to any pill size by the filter.
+const lensMap =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><defs>" +
+      "<linearGradient id='x'><stop offset='0' stop-color='#f00'/><stop offset='.2' stop-color='#800000'/><stop offset='.8' stop-color='#800000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
+      "<linearGradient id='y' x2='0' y2='1'><stop offset='0' stop-color='#0f0'/><stop offset='.35' stop-color='#008000'/><stop offset='.65' stop-color='#008000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
+      "</defs><rect width='100' height='100' fill='url(#x)'/><rect width='100' height='100' fill='url(#y)' style='mix-blend-mode:screen'/></svg>",
+  );
 ---
 
 <Base lang={lang} title={t.meta.title} description={t.meta.description}>
@@ -27,56 +41,69 @@ const p = t.network.places;
   </div>
   <ul class="world-labels" data-world="labels" aria-hidden="true">
     <li data-place="novara" data-anchor="top"><strong>{p.novara}</strong></li>
-    <li data-place="milano" data-anchor="right"><strong>{p.milano}</strong></li>
-    <li data-place="torino" data-anchor="left"><strong>{p.torino}</strong></li>
+    <li data-place="milano" data-anchor="right"><strong>{p.milano}</strong><span>{p.jobsNote}</span></li>
+    <li data-place="torino" data-anchor="left"><strong>{p.torino}</strong><span>{p.jobsNote}</span></li>
     <li data-place="valley" data-anchor="right"><strong>{p.valley}</strong><span>{p.valleyNote}</span></li>
   </ul>
 
+  <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="glass-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feImage href={lensMap} preserveAspectRatio="none" result="map" />
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
   <header class="bar">
-    <a class="bar-logo" href={home}>
+    <a class="bar-logo glass" href={home}>
       <img src={`${base}/brand/logo-tecneva.png`} width="255" height="50" alt="Tecneva, Software Development & Consulting" />
     </a>
     <div class="bar-actions">
-      <a class="bar-lang" href={otherHome} hreflang={other} lang={other} aria-label={t.nav.switchLabel}>{t.nav.switchShort}</a>
-      <a class="btn btn-accent" href="#contatti">{t.nav.cta}</a>
+      <a class="bar-lang glass" href={otherHome} hreflang={other} lang={other} aria-label={t.nav.switchLabel}>{t.nav.switchShort}</a>
+      <a class="btn btn-accent glass glass-tint" href="#contatti"><Icon name="chat" size={16} />{t.nav.cta}</a>
     </div>
   </header>
 
   <nav class="rail" aria-label={t.nav.railLabel}>
-    <ol>
-      {
-        stations.map(([id, label]) => (
-          <li>
-            <a href={`#${id}`} data-rail={id}>
-              <span class="rail-dot" aria-hidden="true" />
-              <span class="rail-label">{label}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-    <span class="rail-fill" aria-hidden="true"></span>
+    <div class="rail-track glass">
+      <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+      <ol>
+        {
+          stations.map(([id, label]) => (
+            <li>
+              <a href={`#${id}`} data-rail={id}>
+                <span class="rail-dot" aria-hidden="true" />
+                <span class="rail-label glass">{label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </nav>
 
   <main id="main">
-    <section id="benvenuto" class="scene scene-world hero" data-station>
+    <section id="benvenuto" class="act hero" data-station>
       <div class="stage">
         <div class="hero-haze" aria-hidden="true"></div>
         <div class="hero-copy">
           <h1 class="hero-title">{t.hero.title}</h1>
           <p class="hero-second">{t.hero.second}</p>
           <p class="hero-meta">{t.hero.meta}</p>
+          <ul class="sr-only">
+            <li>{p.novara}: {p.novaraNote}</li>
+            <li>{p.milano}, {p.torino}: {p.jobsNote}</li>
+            <li>{p.valley}: {p.valleyNote}</li>
+          </ul>
         </div>
-        <canvas class="hero-front" data-world="front" aria-hidden="true"></canvas>
       </div>
     </section>
 
-    <section id="chi-siamo" class="scene scene-world about" data-station>
+    <section id="chi-siamo" class="act about" data-station>
       <div class="pan" aria-hidden="true">
         <div class="pan-track">{t.about.words.map((w) => <span>{w}</span>)}</div>
       </div>
-      <div class="wrap">
-        <div class="about-copy">
+      <div class="col">
+        <div class="panel panel-ink">
           <h2 data-reveal>{t.about.title}</h2>
           <p class="lead" data-reveal>{t.about.p1}</p>
           <p class="founders" data-reveal>{t.about.founders}</p>
@@ -86,23 +113,23 @@ const p = t.network.places;
       </div>
     </section>
 
-    <section id="missione" class="scene scene-paper mission" data-station>
-      <div class="wrap">
-        <h2 class="mission-title" data-reveal>{t.mission.title}</h2>
-        <div class="mission-grid">
-          <div class="mission-block mission-a" data-reveal>
+    <section id="missione" class="act mission" data-station>
+      <div class="col">
+        <div class="panel panel-paper">
+          <h2 data-reveal>{t.mission.title}</h2>
+          <div class="mission-block" data-reveal>
             <h3>{t.mission.transparency.title}</h3>
             <p>{t.mission.transparency.p}</p>
           </div>
           <ul class="promises">
             {t.mission.transparency.promises.map((line) => <li class="wipe">{line}</li>)}
           </ul>
-          <div class="mission-block mission-b" data-reveal>
+          <div class="mission-block" data-reveal>
             <h3>{t.mission.enthusiasm.title}</h3>
             <p>{t.mission.enthusiasm.p}</p>
           </div>
         </div>
-        <div class="statement">
+        <div class="panel panel-paper statement">
           <h3 data-reveal>{t.mission.statement.title}</h3>
           <ol>
             {t.mission.statement.items.map((item) => <li data-reveal>{item}</li>)}
@@ -111,68 +138,49 @@ const p = t.network.places;
       </div>
     </section>
 
-    <section id="servizi" class="scene services" data-station>
-      <div class="portal-track">
-        <div class="stage portal-stage">
-          <div class="portal-window">
-            <div class="portal-inner">
-              <p class="portal-word" aria-hidden="true">{t.services.portal}</p>
-              <h2 class="portal-title">{t.services.title}</h2>
+    <section id="servizi" class="act services" data-station>
+      <div class="services-track">
+        <div class="stage services-stage">
+          <div class="col">
+            <div class="panel panel-paper services-panel">
+              <h2>{t.services.title}</h2>
+              <p class="lead services-lead">{t.services.lead}</p>
+              <ol class="service-list">
+                {
+                  t.services.items.map((item, i) => (
+                    <li data-service={i}>
+                      <span class="tile"><Icon name={item.icon as IconName} /></span>
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>{item.text}</p>
+                      </div>
+                    </li>
+                  ))
+                }
+              </ol>
+              <p class="services-done">{t.services.done}</p>
             </div>
           </div>
         </div>
       </div>
-      <div class="scene-paper services-body">
-        <div class="domains" aria-hidden="true">
-          <div class="domains-track">{[...t.services.domains, ...t.services.domains].map((d) => <span>{d}</span>)}</div>
-        </div>
-        <div class="wrap services-grid">
-          <article data-reveal>
-            <h3>{t.services.turnkey.title}</h3>
-            {t.services.turnkey.ps.map((para) => <p>{para}</p>)}
-          </article>
-          <article data-reveal>
-            <h3>{t.services.tm.title}</h3>
-            <p>{t.services.tm.p1}</p>
-            <p>{t.services.tm.p2}</p>
-            <ul class="profiles">{t.services.tm.profiles.map((item) => <li>{item}</li>)}</ul>
-          </article>
-        </div>
-      </div>
     </section>
 
-    <div class="silence" aria-hidden="true"></div>
-
-    <section id="rete" class="scene scene-world network" data-station>
-      <div class="stage network-stage">
-        <div class="scrim-band" aria-hidden="true"></div>
-        <div class="network-copy">
-          <h2>{t.network.title}</h2>
-          <p>{t.network.p}</p>
-          <ul class="sr-only">
-            <li>{p.novara}: {p.novaraNote}</li>
-            <li>{p.milano}</li>
-            <li>{p.torino}</li>
-            <li>{p.valley}: {p.valleyNote}</li>
+    <section id="prodotti" class="act products" data-station>
+      <div class="col">
+        <div class="panel panel-ink">
+          <h2 data-reveal>{t.products.title}</h2>
+          <p class="lead" data-reveal>{t.products.lead}</p>
+          <ul class="rows uses">
+            {t.products.uses.map((u, i) => (
+              <li data-reveal><span class="tile"><Icon name={useIcons[i]} /></span>{u}</li>
+            ))}
           </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="prodotti" class="scene scene-paper products" data-station>
-      <div class="wrap">
-        <div class="products-grid">
-          <div class="products-copy">
-            <h2 data-reveal>{t.products.title}</h2>
-            <p class="products-lead" data-reveal>{t.products.lead}</p>
-            <ul class="uses">{t.products.uses.map((u) => <li data-reveal>{u}</li>)}</ul>
-            <p class="roi" data-reveal>{t.products.roi}</p>
-            <p class="links" data-reveal>
-              <a href={mail(contacts.sales, 'Isarflow')}>{t.products.links.sales}</a>
-              <a href={contacts.brochure} target="_blank" rel="noopener">{t.products.links.brochure}</a>
-              <a href={contacts.isarflow} target="_blank" rel="noopener">{t.products.links.site}</a>
-            </p>
-          </div>
+          <p class="roi" data-reveal>{t.products.roi}</p>
+          <p class="links" data-reveal>
+            <a class="btn btn-accent" href={mail(contacts.sales, 'Isarflow')}><Icon name="mail" size={16} />{t.products.links.sales}</a>
+            <a class="link" href={contacts.brochure} target="_blank" rel="noopener"><Icon name="doc" size={16} />{t.products.links.brochure}</a>
+            <a class="link" href={contacts.isarflow} target="_blank" rel="noopener"><Icon name="external" size={16} />{t.products.links.site}</a>
+          </p>
           <svg class="diagram" viewBox="0 0 640 340" role="img" aria-label={`${t.products.diagram.routers}, ${t.products.diagram.flows}, ${t.products.diagram.collector}, ${t.products.diagram.insight}`}>
             <text x="24" y="28" class="cap">{t.products.diagram.routers}</text>
             <rect data-draw pathLength="1" x="24" y="44" width="116" height="48" rx="8" />
@@ -192,18 +200,15 @@ const p = t.network.places;
             <path data-draw pathLength="1" d="M508 232H600M508 120H560M508 136H584" />
           </svg>
         </div>
-
-        <div class="partners">
-          <div class="partners-head">
-            <h2 data-reveal>{t.products.partnersTitle}</h2>
-            <p data-reveal>{t.products.partnersLead}</p>
-          </div>
+        <div class="panel panel-ink">
+          <h2 data-reveal>{t.products.partnersTitle}</h2>
+          <p data-reveal>{t.products.partnersLead}</p>
           <ul class="partner-list">
             {
               t.products.partners.map((partner) => (
                 <li class="partner" data-reveal>
                   <h3>
-                    <a href={partner.url} target="_blank" rel="noopener">{partner.name}</a>
+                    <a href={partner.url} target="_blank" rel="noopener">{partner.name}<Icon name="external" size={16} /></a>
                   </h3>
                   <p>{partner.p}</p>
                 </li>
@@ -214,19 +219,15 @@ const p = t.network.places;
       </div>
     </section>
 
-    <section id="lavora-con-noi" class="scene scene-orange careers" data-station>
-      <div class="wrap careers-grid">
-        <div class="careers-head">
-          <h2>{t.careers.title}</h2>
-          <ul class="invite">{t.careers.invite.map((line) => <li>{line}</li>)}</ul>
-        </div>
-        <div class="careers-body">
+    <section id="lavora-con-noi" class="act careers" data-station>
+      <div class="col">
+        <div class="panel panel-orange">
+          <h2 data-reveal>{t.careers.title}</h2>
+          <ul class="invite" data-reveal>{t.careers.invite.map((line) => <li>{line}</li>)}</ul>
           <p data-reveal>{t.careers.p1}</p>
           <p data-reveal>{t.careers.p2}</p>
-
-          <h3 data-reveal>{t.careers.reqTitle}</h3>
-          <ul class="reqs">{t.careers.reqs.map((r) => <li data-reveal>{r}</li>)}</ul>
-
+        </div>
+        <div class="panel panel-paper">
           <h3 data-reveal>{t.careers.openTitle}</h3>
           {
             positions.map((group) => (
@@ -240,10 +241,9 @@ const p = t.network.places;
                       <a href={mail(contacts.jobs, `${role} [${group.code}]`)}>
                         <span>{role}</span>
                         <span class="apply">
+                          <Icon name="mail" size={16} />
                           {t.careers.apply}
-                          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                            <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-                          </svg>
+                          <Icon name="arrow" size={16} class="apply-arrow" />
                         </span>
                       </a>
                     </li>
@@ -252,11 +252,14 @@ const p = t.network.places;
               </div>
             ))
           }
-          <p class="spontaneous" data-reveal>
+          <p data-reveal>
             {t.careers.spontaneous}{' '}
             <a href={mail(contacts.jobs, t.careers.spontaneousSubject)}>{contacts.jobs}</a>
           </p>
-
+        </div>
+        <div class="panel panel-paper">
+          <h3 data-reveal>{t.careers.reqTitle}</h3>
+          <ul class="reqs">{t.careers.reqs.map((r) => <li data-reveal>{r}</li>)}</ul>
           <h3 data-reveal>{t.careers.careerTitle}</h3>
           {t.careers.career.map((para) => <p data-reveal>{para}</p>)}
           <p data-reveal>
@@ -266,42 +269,56 @@ const p = t.network.places;
       </div>
     </section>
 
-    <section id="contatti" class="scene scene-world contact" data-station>
-      <div class="contact-card">
-        <h2>{t.contact.title}</h2>
-        <p class="lead">{t.contact.lead}</p>
-        <ul class="doors">
-          {
-            t.contact.doors.map((door) => {
-              const address = contacts[door.key as 'sales' | 'jobs' | 'info'];
-              return (
-                <li>
-                  <span>{door.who}</span>
-                  <a href={mail(address)}>{address}</a>
-                </li>
-              );
-            })
-          }
-          <li>
-            <span>{t.contact.phoneLabel}</span>
-            <a href={`tel:${contacts.phoneHref}`}>{contacts.phone}</a>
-          </li>
-        </ul>
-        <div class="addresses">
-          <div>
-            <h3>{t.contact.hqTitle}</h3>
-            <p>{t.contact.hq.map((line) => <>{line}<br /></>)}</p>
+    <section id="contatti" class="act contact" data-station>
+      <div class="col">
+        <div class="panel panel-ink">
+          <h2>{t.contact.title}</h2>
+          <p class="lead">{t.contact.lead}</p>
+          <ul class="doors">
+            {
+              t.contact.doors.map((door) => {
+                const address = contacts[door.key as 'sales' | 'jobs' | 'info'];
+                return (
+                  <li>
+                    <a href={mail(address)} class:list={{ primary: door.key === 'sales' }}>
+                      <span class="tile"><Icon name={doorIcons[door.key]} /></span>
+                      <span class="door-text">
+                        <span class="door-who">{door.who}</span>
+                        <span class="door-how">{address}</span>
+                      </span>
+                      <Icon name="arrow" size={16} class="door-go" />
+                    </a>
+                  </li>
+                );
+              })
+            }
+            <li>
+              <a href={`tel:${contacts.phoneHref}`}>
+                <span class="tile"><Icon name="phone" /></span>
+                <span class="door-text">
+                  <span class="door-who">{t.contact.phoneLabel}</span>
+                  <span class="door-how">{contacts.phone}</span>
+                </span>
+                <Icon name="arrow" size={16} class="door-go" />
+              </a>
+            </li>
+          </ul>
+          <div class="addresses">
+            <div>
+              <h3><Icon name="pin" size={16} />{t.contact.hqTitle}</h3>
+              <p>{t.contact.hq.map((line) => <>{line}<br /></>)}</p>
+            </div>
+            <div>
+              <h3><Icon name="building" size={16} />{t.contact.adminTitle}</h3>
+              <p>{t.contact.admin.map((line) => <>{line}<br /></>)}</p>
+            </div>
           </div>
-          <div>
-            <h3>{t.contact.adminTitle}</h3>
-            <p>{t.contact.admin.map((line) => <>{line}<br /></>)}</p>
-          </div>
+          <p class="legal">
+            {t.contact.company}. {t.contact.legal.vat} {contacts.vat}. {t.contact.legal.rea} {contacts.rea}.
+            {t.contact.legal.sdi} {contacts.sdi}. {t.contact.legal.pec} <a href={mail(contacts.pec)}>{contacts.pec}</a>.
+            {t.contact.legal.fax} {contacts.fax}. <a href={contacts.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          </p>
         </div>
-        <p class="legal">
-          {t.contact.company}. {t.contact.legal.vat} {contacts.vat}. {t.contact.legal.rea} {contacts.rea}.
-          {t.contact.legal.sdi} {contacts.sdi}. {t.contact.legal.pec} <a href={mail(contacts.pec)}>{contacts.pec}</a>.
-          {t.contact.legal.fax} {contacts.fax}. <a href={contacts.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-        </p>
       </div>
     </section>
   </main>

@@ -1,4 +1,5 @@
-// Site copy. Italian is the original tecneva.it text, nearly unchanged (typos fixed, shouting caps lowered);
+// Site copy. Built from the original tecneva.it text: same facts, re-edited so each section hands over to the next
+// (Novara, the people, the promises, two ways of working, the network, Isarflow, careers, back to Novara).
 // English is a faithful translation. New lines (claim, founders, network) were approved in the brief.
 
 export type Lang = 'it' | 'en';
@@ -34,12 +35,11 @@ const it = {
   },
   nav: {
     stations: {
-      benvenuto: 'Benvenuto',
+      benvenuto: 'Novara, 2007',
       'chi-siamo': 'Chi siamo',
-      missione: 'Missione',
-      servizi: 'Servizi',
-      rete: 'La rete',
-      prodotti: 'Prodotti e partner',
+      missione: 'Le promesse',
+      servizi: 'Come lavoriamo',
+      prodotti: 'Isarflow e partner',
       'lavora-con-noi': 'Lavora con noi',
       contatti: 'Contatti',
     },
@@ -55,11 +55,11 @@ const it = {
     meta: 'Software Development & Consulting. Novara, dal 2007.',
   },
   about: {
-    title: 'La nostra passione al vostro servizio.',
+    title: 'Vent’anni di software, tra la Silicon Valley e l’Italia.',
     founders: 'Fondata nel 2007 da Matteo Cardano e Sergio Spanio.',
-    p1: "Siamo una società nata dall'esperienza ventennale dei soci nello sviluppo di soluzioni software complesse e articolate nel cuore della Silicon Valley e in Italia, in società leader nel mondo come Cisco, Oracle, Vodafone.",
-    p2: 'Offriamo competenza, entusiasmo e qualità con consulenze Time & Material e con progetti chiavi in mano, con la garanzia di ottenere risultati eccellenti.',
-    p3: 'Garanzia che basiamo sulla nostra capacità di selezionare e motivare i migliori consulenti e di gestire con efficienza e qualità i progetti, con metodologie acquisite sviluppando sia soluzioni di prodotto che servizi software per società di livello mondiale.',
+    p1: 'I soci hanno sviluppato per vent’anni soluzioni software complesse, nel cuore della Silicon Valley e in Italia, in società leader nel mondo come Cisco, Oracle e Vodafone.',
+    p2: 'Da quell’esperienza è nata Tecneva: consulenza Time & Material e progetti chiavi in mano, con la stessa competenza e lo stesso entusiasmo.',
+    p3: 'Il metodo è quello imparato lì: selezionare e motivare i consulenti migliori, e gestire i progetti con efficienza e qualità. Su questo si reggono le nostre promesse.',
     words: ['Silicon Valley', 'Cisco', 'Oracle', 'Vodafone', 'Italia'],
   },
   mission: {
@@ -77,7 +77,7 @@ const it = {
       p: 'La selezione e lo sviluppo della carriera dei nostri dipendenti e collaboratori si basano su tecniche acquisite e sviluppate nelle società software leader nel mondo, e sono implementate con meticolosità, pazienza e rigorosità per garantire persone entusiaste e competenti. Questo ci permette di avere un bassissimo turn-over, a vantaggio della continuità e della qualità delle nostre consulenze e della manutenzione dei progetti che realizziamo per i nostri clienti.',
     },
     statement: {
-      title: 'La nostra missione è semplice e chiara.',
+      title: 'La nostra missione, in due punti.',
       items: [
         'Soddisfare il cliente fornendo consulenti e soluzioni software di qualità assoluta a costi ragionevoli e competitivi, con trasparenza, integrità, entusiasmo e competenza.',
         'Offrire ai propri dipendenti la possibilità di sviluppare la propria carriera sul piano professionale ed economico, incentivando lo sviluppo continuo delle proprie competenze con corsi di apprendimento e aggiornamento periodici.',
@@ -85,44 +85,33 @@ const it = {
     },
   },
   services: {
-    portal: 'Servizi',
-    title: 'La soddisfazione dei nostri clienti è il nostro obiettivo principale.',
-    domains: ['TLC', 'Bancario', 'Enterprise', 'Java/J2EE', '.Net', 'Embedded Linux', 'SAP PM, PS, MM', 'ABAP', 'NetFlow', 'Alfresco', 'SharePoint', 'Q-DM'],
-    turnkey: {
-      title: 'Le soluzioni software chiavi in mano',
-      ps: [
-        'TECNEVA fornisce soluzioni software chiavi in mano a partire dai requisiti funzionali del cliente negli ambiti TLC, bancario ed enterprise, valendosi della nostra esperienza decennale nello sviluppo di soluzioni software complesse. Siamo in grado di gestire tutto il processo di sviluppo, testing, certificazione, rilascio, supporto e manutenzione di applicazioni su piattaforme Java/J2EE, .Net, Embedded (Linux, custom).',
-        'Dal 2008 TECNEVA ha costituito una Business Unit su SAP con competenze focalizzate nei moduli PM, PS e MM. Inoltre forniamo servizi di customizzazione e personalizzazione tramite sviluppi ABAP ed integrazione con sistemi esterni.',
-        'TECNEVA fornisce soluzioni di monitoring e pianificazione della rete non invasive (NetFlow) basate sul prodotto Isarflow, e soluzioni di CMS e DMS basate su Alfresco, SharePoint e Q-DM.',
-      ],
-    },
-    tm: {
-      title: 'La consulenza T&M',
-      p1: 'Lavoriamo a stretto contatto con le esigenze dei nostri clienti, grandi società di consulenza che ci permettono di partecipare a grandi progetti nazionali ed internazionali offrendo le nostre competenze specifiche.',
-      p2: 'Il nostro know-how ci consente di proporci come partner qualificati ed efficienti per la fornitura di consulenza in modalità Time & Material, sui seguenti profili:',
-      profiles: [
-        'Project Management',
-        'Analisi, sviluppo e manutenzione di software e firmware',
-        'Quality Assurance e System Testing',
-        'Network, System & DB Administration',
-      ],
-    },
+    title: 'Come lavoriamo',
+    lead: 'Due modi di lavorare con noi, chiavi in mano o Time & Material, e un solo obiettivo: la soddisfazione del cliente.',
+    // One entry per web of the network that lights on the map; same facts as the original services page.
+    items: [
+      { icon: 'briefcase', title: 'Soluzioni chiavi in mano', text: 'Negli ambiti TLC, bancario ed enterprise: dai requisiti funzionali del cliente a sviluppo, testing, certificazione, rilascio, supporto e manutenzione.' },
+      { icon: 'code', title: 'Java/J2EE, .Net, Embedded', text: 'Applicazioni su piattaforme Java/J2EE, .Net ed Embedded (Linux, custom).' },
+      { icon: 'layers', title: 'SAP', text: 'Una Business Unit dal 2008 sui moduli PM, PS e MM, con sviluppi ABAP e integrazione con sistemi esterni.' },
+      { icon: 'route', title: 'Monitoring di rete', text: 'Monitoring e pianificazione della rete non invasivi, basati su NetFlow e Isarflow.' },
+      { icon: 'doc', title: 'CMS e DMS', text: 'Soluzioni basate su Alfresco, SharePoint e Q-DM.' },
+      { icon: 'person', title: 'Consulenza Time & Material', text: 'Per grandi società di consulenza, su progetti nazionali e internazionali: project management, sviluppo software e firmware, QA e system testing, network, system & DB administration.' },
+    ],
+    done: 'Sei ambiti, una sola rete.',
   },
   network: {
-    title: 'Grandi progetti nazionali ed internazionali.',
-    p: 'Una rete che parte da Novara, dove siamo nati nel 2007, e arriva ai progetti dei nostri clienti.',
     places: {
       novara: 'Novara',
       novaraNote: 'Sede legale e operativa',
       milano: 'Milano',
       torino: 'Torino',
+      jobsNote: 'Posizioni aperte',
       valley: 'Silicon Valley',
       valleyNote: "Dove è nata l'esperienza dei soci",
     },
   },
   products: {
     title: 'Isarflow. Pianificazione e controllo della rete.',
-    lead: "Tecneva è distributore esclusivo per l'Italia di Isarflow, una soluzione che sfrutta le potenzialità di NetFlow, protocollo presente in tutti i router sul mercato, e permette di effettuare analisi dei flussi di traffico della rete IP in maniera non invasiva per:",
+    lead: 'Di reti ci occupiamo anche come prodotto: siamo distributori esclusivi per l’Italia di Isarflow. Sfrutta NetFlow, il protocollo presente in tutti i router sul mercato, per analizzare in modo non invasivo i flussi di traffico della rete IP. Serve per:',
     uses: [
       'Ricerca delle cause di possibili malfunzionamenti',
       'Pianificazione di rete',
@@ -135,7 +124,7 @@ const it = {
     diagram: { routers: 'Router', flows: 'Flussi NetFlow', collector: 'Isarflow', insight: 'Analisi' },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
-      'I nostri partner completano la nostra offerta con prodotti software di qualità e consulenti esperti nelle loro specialità, per la realizzazione di progetti complessi ed articolati con soluzioni avanzate, apportando esperienza, professionalità e... passione.',
+      'Quando un progetto chiede competenze che non abbiamo, lo diciamo e coinvolgiamo i nostri partner: prodotti software di qualità e consulenti esperti nelle loro specialità, con esperienza, professionalità e passione.',
     partners: [
       {
         name: 'IsarNet',
@@ -150,20 +139,20 @@ const it = {
     ],
   },
   careers: {
-    title: "Cogliete l'opportunità!",
+    title: 'Il prossimo progetto può essere il tuo.',
     invite: [
-      'Se siete appassionati di software, firmware o networking, stiamo cercando persone come voi.',
-      'Se siete professionisti che si divertono a progettare, sviluppare soluzioni software e firmware o ad analizzare e proporre architetture di rete,',
-      'offriamo non solo un posto di lavoro che vi darà soddisfazioni, ma una carriera che vi permetterà di crescere continuamente.',
+      'Ti appassionano software, firmware o reti?',
+      'Ti piace progettare, sviluppare, o analizzare e proporre architetture di rete?',
+      'Da noi trovi un lavoro che dà soddisfazione e una carriera che continua a crescere.',
     ],
-    p1: 'Lavorare in TECNEVA significa far parte di una società attenta allo sviluppo professionale ed economico dei propri collaboratori, di una società che è cosciente che il proprio valore è costituito dalle proprie risorse umane. Una società il cui management chiede molto, ma nulla che non chieda a se stesso.',
-    p2: 'Per questi motivi TECNEVA ha preparato dei percorsi per la carriera tecnica e commerciale dei propri dipendenti.',
-    reqTitle: 'Se la nostra proposta ti sembra interessante, verifica se hai i requisiti necessari per lavorare con noi:',
+    p1: 'Lavorare in Tecneva significa far parte di una società attenta alla crescita professionale ed economica dei propri collaboratori, perché sa che il suo valore sono le persone. Il management chiede molto, ma nulla che non chieda a se stesso.',
+    p2: 'Per questo abbiamo preparato percorsi di carriera tecnica e commerciale per i nostri dipendenti.',
+    reqTitle: 'Cosa ti chiediamo',
     reqs: [
       'Passione per lo sviluppo e/o il testing software. Desiderio di rimanere aggiornati sulle nuove tecnologie.',
       'Disponibilità e flessibilità personale: viaggi, posizioni ricoperte dal cliente, orari.',
       'Entusiasmo nella realizzazione (sviluppo e/o test) di progetti e soluzioni, indipendentemente dalla tecnologia usata, dal ruolo ricoperto e dalla capacità dei colleghi o del team di lavoro.',
-      'Condividere pienamente la nostra missione aziendale: soddisfare il cliente!',
+      'Condividere pienamente la nostra missione: soddisfare il cliente.',
     ],
     openTitle: 'Posizioni aperte',
     workplace: 'Luogo di lavoro',
@@ -171,9 +160,9 @@ const it = {
     spontaneous:
       "Se pensi di avere le caratteristiche per far parte del nostro team e non ci sono posizioni aperte adeguate al tuo profilo, inviaci comunque il tuo CV, mettendo nell'oggetto dell'email: developer o tester, ambiente Java, .Net o Embedded, anzianità professionale, luogo di lavoro desiderato. Esempio: Developer Java/J2EE (3 anni) - Milano.",
     spontaneousSubject: 'Candidatura spontanea',
-    careerTitle: 'Una carriera in TECNEVA',
+    careerTitle: 'Come si cresce in Tecneva',
     career: [
-      'Una carriera in TECNEVA è il percorso professionale che una persona compie per acquisire competenze ed esperienze che le permettano progressivamente di ricoprire ruoli e posizioni aziendali di maggiore responsabilità e di maggiore valore per i nostri clienti.',
+      'Una carriera in Tecneva è il percorso professionale che una persona compie per acquisire competenze ed esperienze che le permettano progressivamente di ricoprire ruoli e posizioni aziendali di maggiore responsabilità e di maggiore valore per i nostri clienti.',
       'Questi percorsi sono affiancati da review periodiche semestrali (ed annuali per posizione e stipendio), che permettono ai nostri dipendenti di sapere chiaramente in ogni momento cosa la società si aspetta da loro per raggiungere il loro prossimo traguardo, ed essere costantemente aiutati e guidati nella loro crescita professionale.',
       'Nelle review si concordano gli obiettivi di soddisfazione del cliente, di crescita tecnica e di qualità ed efficienza del lavoro svolto, si stabiliscono i corsi formativi e le tecnologie da imparare o da approfondire, e viene dato un feedback chiaro sul raggiungimento o meno degli obiettivi passati, concordando un piano per migliorare gli eventuali punti deboli.',
     ],
@@ -181,7 +170,7 @@ const it = {
   },
   contact: {
     title: 'Contattaci',
-    lead: 'Per un progetto, una consulenza o il prossimo passo della tua carriera.',
+    lead: 'Dove la storia è cominciata: Novara. Scrivici per un progetto, una consulenza o il prossimo passo della tua carriera.',
     doors: [
       { who: 'Per un progetto o una consulenza', key: 'sales' },
       { who: 'Per lavorare con noi', key: 'jobs' },
@@ -208,12 +197,11 @@ const en: Copy = {
   },
   nav: {
     stations: {
-      benvenuto: 'Welcome',
+      benvenuto: 'Novara, 2007',
       'chi-siamo': 'About us',
-      missione: 'Mission',
-      servizi: 'Services',
-      rete: 'Our network',
-      prodotti: 'Products and partners',
+      missione: 'Our promises',
+      servizi: 'How we work',
+      prodotti: 'Isarflow and partners',
       'lavora-con-noi': 'Careers',
       contatti: 'Contact',
     },
@@ -229,11 +217,11 @@ const en: Copy = {
     meta: 'Software Development & Consulting. Novara, Italy, since 2007.',
   },
   about: {
-    title: 'Our passion at your service.',
+    title: 'Twenty years of software, between Silicon Valley and Italy.',
     founders: 'Founded in 2007 by Matteo Cardano and Sergio Spanio.',
-    p1: "We are a company born from our partners' twenty years of experience developing complex, sophisticated software solutions in the heart of Silicon Valley and in Italy, at world-leading companies such as Cisco, Oracle and Vodafone.",
-    p2: 'We offer competence, enthusiasm and quality through Time & Material consulting and turnkey projects, with the guarantee of excellent results.',
-    p3: 'A guarantee built on our ability to select and motivate the best consultants, and to manage projects efficiently and to a high standard, with methods learned developing both products and software services for world-class companies.',
+    p1: 'For twenty years our partners developed complex software solutions, in the heart of Silicon Valley and in Italy, at world-leading companies such as Cisco, Oracle and Vodafone.',
+    p2: 'Tecneva grew out of that experience: Time & Material consulting and turnkey projects, with the same competence and the same enthusiasm.',
+    p3: 'The method is the one learned there: select and motivate the best consultants, and manage projects efficiently and to a high standard. Our promises rest on it.',
     words: ['Silicon Valley', 'Cisco', 'Oracle', 'Vodafone', 'Italy'],
   },
   mission: {
@@ -251,7 +239,7 @@ const en: Copy = {
       p: "Hiring and career development for our employees and collaborators are based on techniques learned and refined at the world's leading software companies, applied with care, patience and rigour to ensure enthusiastic, competent people. This gives us a very low turnover, which benefits the continuity and quality of our consulting and the maintenance of the projects we build for our clients.",
     },
     statement: {
-      title: 'Our mission is simple and clear.',
+      title: 'Our mission, in two points.',
       items: [
         'To satisfy our clients by providing consultants and software solutions of the highest quality at reasonable, competitive costs, with transparency, integrity, enthusiasm and competence.',
         'To give our employees the opportunity to grow their careers, professionally and financially, by encouraging the continuous development of their skills with regular training and refresher courses.',
@@ -259,44 +247,32 @@ const en: Copy = {
     },
   },
   services: {
-    portal: 'Services',
-    title: 'Our clients’ satisfaction is our main goal.',
-    domains: ['Telecom', 'Banking', 'Enterprise', 'Java/J2EE', '.Net', 'Embedded Linux', 'SAP PM, PS, MM', 'ABAP', 'NetFlow', 'Alfresco', 'SharePoint', 'Q-DM'],
-    turnkey: {
-      title: 'Turnkey software solutions',
-      ps: [
-        "TECNEVA delivers turnkey software solutions starting from the client's functional requirements in telecom, banking and enterprise, drawing on our decade of experience developing complex software. We can manage the entire process of development, testing, certification, release, support and maintenance of applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.",
-        'Since 2008 TECNEVA has had a SAP Business Unit focused on the PM, PS and MM modules. We also provide customisation services through ABAP development and integration with external systems.',
-        'TECNEVA provides non-invasive network monitoring and planning solutions (NetFlow) based on the Isarflow product, and CMS and DMS solutions based on Alfresco, SharePoint and Q-DM.',
-      ],
-    },
-    tm: {
-      title: 'T&M consulting',
-      p1: 'We work closely with the needs of our clients, large consulting firms that allow us to take part in major national and international projects, contributing our specific expertise.',
-      p2: 'Our know-how lets us act as a qualified, efficient partner for Time & Material consulting in the following profiles:',
-      profiles: [
-        'Project Management',
-        'Software and firmware analysis, development and maintenance',
-        'Quality Assurance and System Testing',
-        'Network, System & DB Administration',
-      ],
-    },
+    title: 'How we work',
+    lead: 'Two ways to work with us, turnkey or Time & Material, and one goal: our clients’ satisfaction.',
+    items: [
+      { icon: 'briefcase', title: 'Turnkey solutions', text: 'In telecom, banking and enterprise: from the client’s functional requirements to development, testing, certification, release, support and maintenance.' },
+      { icon: 'code', title: 'Java/J2EE, .Net, Embedded', text: 'Applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.' },
+      { icon: 'layers', title: 'SAP', text: 'A Business Unit since 2008 on the PM, PS and MM modules, with ABAP development and integration with external systems.' },
+      { icon: 'route', title: 'Network monitoring', text: 'Non-invasive network monitoring and planning, based on NetFlow and Isarflow.' },
+      { icon: 'doc', title: 'CMS and DMS', text: 'Solutions based on Alfresco, SharePoint and Q-DM.' },
+      { icon: 'person', title: 'Time & Material consulting', text: 'For large consulting firms, on national and international projects: project management, software and firmware development, QA and system testing, network, system & DB administration.' },
+    ],
+    done: 'Six fields, one network.',
   },
   network: {
-    title: 'Major national and international projects.',
-    p: 'A network that starts in Novara, where we were founded in 2007, and reaches our clients’ projects.',
     places: {
       novara: 'Novara',
       novaraNote: 'Registered and operating office',
       milano: 'Milan',
       torino: 'Turin',
+      jobsNote: 'Open positions',
       valley: 'Silicon Valley',
       valleyNote: "Where our partners' experience began",
     },
   },
   products: {
     title: 'Isarflow. Network planning and control.',
-    lead: 'Tecneva is the exclusive distributor in Italy of Isarflow, a solution that builds on NetFlow, a protocol available on every router on the market, to analyse IP network traffic flows non-invasively for:',
+    lead: 'We work on networks as a product too: we are the exclusive distributor in Italy of Isarflow. It builds on NetFlow, the protocol available on every router on the market, to analyse IP network traffic flows non-invasively. It is used for:',
     uses: [
       'Finding the causes of malfunctions',
       'Network planning',
@@ -309,7 +285,7 @@ const en: Copy = {
     diagram: { routers: 'Routers', flows: 'NetFlow data', collector: 'Isarflow', insight: 'Analysis' },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
-      'Our partners complete our offer with quality software products and consultants who are experts in their fields, to deliver complex, sophisticated projects with advanced solutions, bringing experience, professionalism and... passion.',
+      'When a project needs skills we do not have, we say so and bring in our partners: quality software products and consultants who are experts in their fields, with experience, professionalism and passion.',
     partners: [
       {
         name: 'IsarNet',
@@ -324,20 +300,20 @@ const en: Copy = {
     ],
   },
   careers: {
-    title: 'Seize the opportunity!',
+    title: 'The next project could be yours.',
     invite: [
-      'If you are passionate about software, firmware or networking, we are looking for people like you.',
-      'If you are a professional who enjoys designing and developing software and firmware, or analysing and proposing network architectures,',
-      'we offer not just a job that will satisfy you, but a career that will keep you growing.',
+      'Passionate about software, firmware or networks?',
+      'Enjoy designing, developing, or analysing and proposing network architectures?',
+      'With us you will find a satisfying job and a career that keeps growing.',
     ],
-    p1: 'Working at TECNEVA means being part of a company that cares about the professional and financial growth of its people, a company that knows its value lies in its human resources. A company whose management asks a lot, but nothing it does not ask of itself.',
-    p2: 'That is why TECNEVA has designed technical and commercial career paths for its employees.',
-    reqTitle: 'If our offer sounds interesting, check whether you have what it takes to work with us:',
+    p1: 'Working at Tecneva means being part of a company that cares about the professional and financial growth of its people, because it knows its value is its people. Management asks a lot, but nothing it does not ask of itself.',
+    p2: 'That is why we have designed technical and commercial career paths for our employees.',
+    reqTitle: 'What we ask of you',
     reqs: [
       'A passion for software development and/or testing, and the wish to keep up with new technologies.',
       'Personal availability and flexibility: travel, on-site roles at clients, working hours.',
       'Enthusiasm for building (developing and/or testing) projects and solutions, whatever the technology, the role, or the abilities of colleagues and team.',
-      'Fully sharing our company mission: satisfying the client!',
+      'Fully sharing our mission: satisfying the client.',
     ],
     openTitle: 'Open positions',
     workplace: 'Workplace',
@@ -345,9 +321,9 @@ const en: Copy = {
     spontaneous:
       "If you think you have what it takes to join our team and there are no open positions that fit your profile, send us your CV anyway, with this in the email subject: developer or tester, Java, .Net or Embedded environment, years of experience, preferred workplace. Example: Java/J2EE Developer (3 years) - Milan.",
     spontaneousSubject: 'Open application',
-    careerTitle: 'A career at TECNEVA',
+    careerTitle: 'How you grow at Tecneva',
     career: [
-      'A career at TECNEVA is the professional path a person follows to gain the skills and experience that progressively let them take on roles and positions of greater responsibility and greater value to our clients.',
+      'A career at Tecneva is the professional path a person follows to gain the skills and experience that progressively let them take on roles and positions of greater responsibility and greater value to our clients.',
       'These paths come with half-yearly reviews (and yearly ones for position and salary), so our employees always know clearly what the company expects of them to reach their next milestone, and are constantly helped and guided in their professional growth.',
       'In the reviews we agree goals for client satisfaction, technical growth, and quality and efficiency of work; we set the training courses and the technologies to learn or deepen; and we give clear feedback on whether past goals were met, agreeing a plan to improve any weak points.',
     ],
@@ -355,7 +331,7 @@ const en: Copy = {
   },
   contact: {
     title: 'Contact us',
-    lead: 'For a project, a consultancy, or the next step in your career.',
+    lead: 'Where the story began: Novara. Write to us for a project, a consultancy or the next step in your career.',
     doors: [
       { who: 'For a project or consultancy', key: 'sales' },
       { who: 'To work with us', key: 'jobs' },
