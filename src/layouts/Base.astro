@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+
+interface Props {
+  lang: 'it' | 'en';
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alternates = { it: new URL('/', Astro.site), en: new URL('/en/', Astro.site) };
+
+// Registered office per Registro Imprese (see brief: LinkedIn shows a different address, to confirm).
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'TECNEVA S.r.l.',
+  url: 'https://www.tecneva.it',
+  logo: new URL('/brand/logo-tecneva.png', Astro.site).href,
+  email: 'info@tecneva.it',
+  telephone: '+39 0321 463896',
+  vatID: 'IT02105140038',
+  foundingDate: '2007',
+  founder: [
+    { '@type': 'Person', name: 'Matteo Cardano' },
+    { '@type': 'Person', name: 'Sergio Spanio' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Via Monte San Gabriele 14/E',
+    postalCode: '28100',
+    addressLocality: 'Novara',
+    addressRegion: 'NO',
+    addressCountry: 'IT',
+  },
+  sameAs: ['https://it.linkedin.com/company/tecneva-s.r.l.'],
+};
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121417" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="it" href={alternates.it} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={alternates.it} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'it' ? 'it_IT' : 'en_GB'} />
+    <meta name="generator" content={Astro.generator} />
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <script is:inline>
+      // Tall scroll scenes exist only when motion is welcome; without it the page is a plain document.
+      (function () {
+        var q = matchMedia('(prefers-reduced-motion: no-preference)');
+        var set = function () { document.documentElement.classList.toggle('motion', q.matches); };
+        set();
+        q.addEventListener('change', set);
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
