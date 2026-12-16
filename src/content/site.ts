@@ -1,7 +1,4 @@
-// Site copy. Built from the original tecneva.it text: same facts, re-edited so each section hands over to the next
-// (Novara, the people, the promises, two ways of working, the network, Isarflow, careers, back to Novara).
-// English is a faithful translation. New lines (claim, founders, network) were approved in the brief.
-
+// Shared story and supporting information for both language versions.
 export type Lang = 'it' | 'en';
 
 export const contacts = {
@@ -35,15 +32,16 @@ const it = {
   },
   nav: {
     stations: {
-      benvenuto: 'Novara, 2007',
+      benvenuto: 'Inizio',
       'chi-siamo': 'Chi siamo',
-      missione: 'Le promesse',
+      missione: 'Persone e progetti',
       servizi: 'Come lavoriamo',
       prodotti: 'Isarflow e partner',
       'lavora-con-noi': 'Lavora con noi',
       contatti: 'Contatti',
     },
     cta: 'Contattaci',
+    back: 'Torna all’inizio',
     switchLabel: 'English',
     switchShort: 'EN',
     skip: 'Vai ai contenuti',
@@ -55,29 +53,19 @@ const it = {
     meta: 'Software Development & Consulting. Novara, dal 2007.',
   },
   about: {
-    title: 'Vent’anni di software, tra la Silicon Valley e l’Italia.',
-    founders: 'Fondata nel 2007 da Matteo Cardano e Sergio Spanio.',
-    p1: 'I soci hanno sviluppato per vent’anni soluzioni software complesse, nel cuore della Silicon Valley e in Italia, in società leader nel mondo come Cisco, Oracle e Vodafone.',
-    p2: 'Da quell’esperienza è nata Tecneva: consulenza Time & Material e progetti chiavi in mano, con la stessa competenza e lo stesso entusiasmo.',
-    p3: 'Il metodo è quello imparato lì: selezionare e motivare i consulenti migliori, e gestire i progetti con efficienza e qualità. Su questo si reggono le nostre promesse.',
-    words: ['Silicon Valley', 'Cisco', 'Oracle', 'Vodafone', 'Italia'],
+    title: 'Novara,',
+    p1: 'Matteo Cardano e Sergio Spanio fondano Tecneva dopo vent’anni di sviluppo software tra la Silicon Valley e l’Italia, in aziende come Cisco, Oracle e Vodafone.',
+    p2: 'A Novara portano una domanda che ancora oggi apre ogni progetto.',
   },
   mission: {
-    title: 'Le parole non hanno valore se non messe in pratica.',
-    transparency: {
-      title: 'Trasparenza ed integrità',
-      p: 'Se non abbiamo le risorse tecniche o di tempo per fare il progetto che ci chiedete, o non abbiamo i consulenti con le competenze di cui avete bisogno, sarete subito informati e vi aiuteremo a trovare una soluzione alternativa assieme ai nostri partner.',
-      promises: [
-        'Non forniamo consulenti inadatti alle esigenze dei nostri clienti.',
-        'Non prospettiamo costi e tempi non realizzabili per i progetti chiavi in mano al solo fine di aggiudicarci la commessa.',
-      ],
-    },
+    title: 'Chi farà parte del team?',
+    lead: 'Prima di proporre un consulente, verifichiamo insieme competenze, tempi e costi. Se ci manca qualcosa, lo diciamo subito e cerchiamo un’alternativa con i nostri partner.',
     enthusiasm: {
       title: 'Entusiasmo e competenza',
       p: 'La selezione e lo sviluppo della carriera dei nostri dipendenti e collaboratori si basano su tecniche acquisite e sviluppate nelle società software leader nel mondo, e sono implementate con meticolosità, pazienza e rigorosità per garantire persone entusiaste e competenti. Questo ci permette di avere un bassissimo turn-over, a vantaggio della continuità e della qualità delle nostre consulenze e della manutenzione dei progetti che realizziamo per i nostri clienti.',
     },
     statement: {
-      title: 'La nostra missione, in due punti.',
+      title: 'Cosa promettiamo a clienti e consulenti',
       items: [
         'Soddisfare il cliente fornendo consulenti e soluzioni software di qualità assoluta a costi ragionevoli e competitivi, con trasparenza, integrità, entusiasmo e competenza.',
         'Offrire ai propri dipendenti la possibilità di sviluppare la propria carriera sul piano professionale ed economico, incentivando lo sviluppo continuo delle proprie competenze con corsi di apprendimento e aggiornamento periodici.',
@@ -86,32 +74,27 @@ const it = {
   },
   services: {
     title: 'Come lavoriamo',
-    lead: 'Due modi di lavorare con noi, chiavi in mano o Time & Material, e un solo obiettivo: la soddisfazione del cliente.',
-    // One entry per web of the network that lights on the map; same facts as the original services page.
+    lead: 'Possiamo affiancare il tuo team o seguire tutto il progetto, dai requisiti alla manutenzione.',
     items: [
-      { icon: 'briefcase', title: 'Soluzioni chiavi in mano', text: 'Negli ambiti TLC, bancario ed enterprise: dai requisiti funzionali del cliente a sviluppo, testing, certificazione, rilascio, supporto e manutenzione.' },
-      { icon: 'code', title: 'Java/J2EE, .Net, Embedded', text: 'Applicazioni su piattaforme Java/J2EE, .Net ed Embedded (Linux, custom).' },
-      { icon: 'layers', title: 'SAP', text: 'Una Business Unit dal 2008 sui moduli PM, PS e MM, con sviluppi ABAP e integrazione con sistemi esterni.' },
-      { icon: 'route', title: 'Monitoring di rete', text: 'Monitoring e pianificazione della rete non invasivi, basati su NetFlow e Isarflow.' },
-      { icon: 'doc', title: 'CMS e DMS', text: 'Soluzioni basate su Alfresco, SharePoint e Q-DM.' },
-      { icon: 'person', title: 'Consulenza Time & Material', text: 'Per grandi società di consulenza, su progetti nazionali e internazionali: project management, sviluppo software e firmware, QA e system testing, network, system & DB administration.' },
+      { title: 'Consulenza Time & Material', text: 'Affianchiamo i team nella gestione dei progetti, nello sviluppo software e firmware, nei test e nell’amministrazione di reti, sistemi e database.' },
+      { title: 'Soluzioni chiavi in mano', text: 'Per banche, operatori di telecomunicazioni e grandi aziende curiamo sviluppo, test, certificazione, rilascio e manutenzione.' },
+      { title: 'Java/J2EE, .Net, Embedded', text: 'Applicazioni su piattaforme Java/J2EE, .Net ed Embedded (Linux, custom).' },
+      { title: 'SAP', text: 'Una Business Unit dal 2008 sui moduli PM, PS e MM, con sviluppi ABAP e integrazione con sistemi esterni.' },
+      { title: 'CMS e DMS', text: 'Soluzioni basate su Alfresco, SharePoint e Q-DM.' },
+      { title: 'Monitoraggio di rete', text: 'Per capire dove si concentra il traffico e pianificare gli interventi, analizziamo i dati NetFlow con Isarflow.' },
     ],
-    done: 'Sei ambiti, una sola rete.',
   },
   network: {
     places: {
       novara: 'Novara',
-      novaraNote: 'Sede legale e operativa',
       milano: 'Milano',
       torino: 'Torino',
-      jobsNote: 'Posizioni aperte',
-      valley: 'Silicon Valley',
-      valleyNote: "Dove è nata l'esperienza dei soci",
     },
   },
   products: {
-    title: 'Isarflow. Pianificazione e controllo della rete.',
-    lead: 'Di reti ci occupiamo anche come prodotto: siamo distributori esclusivi per l’Italia di Isarflow. Sfrutta NetFlow, il protocollo presente in tutti i router sul mercato, per analizzare in modo non invasivo i flussi di traffico della rete IP. Serve per:',
+    title: 'Cosa rallenta la rete?',
+    lead: 'Per scoprirlo usiamo Isarflow, che distribuiamo in esclusiva in Italia. Legge i flussi NetFlow dei router e mostra come si distribuisce il traffico IP, senza interferire con la rete.',
+    more: 'Cosa puoi fare con Isarflow',
     uses: [
       'Ricerca delle cause di possibili malfunzionamenti',
       'Pianificazione di rete',
@@ -119,9 +102,7 @@ const it = {
       'Controllo attivo della sicurezza della rete',
       "Attribuzione automatica dei costi dell'uso della rete ai differenti gruppi di utenti",
     ],
-    roi: "Con la garanzia di un ritorno sull'investimento molto rapido.",
     links: { sales: 'Informazioni commerciali', brochure: 'Brochure del prodotto (PDF)', site: 'Sito di Isarflow' },
-    diagram: { routers: 'Router', flows: 'Flussi NetFlow', collector: 'Isarflow', insight: 'Analisi' },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
       'Quando un progetto chiede competenze che non abbiamo, lo diciamo e coinvolgiamo i nostri partner: prodotti software di qualità e consulenti esperti nelle loro specialità, con esperienza, professionalità e passione.',
@@ -140,11 +121,7 @@ const it = {
   },
   careers: {
     title: 'Il prossimo progetto può essere il tuo.',
-    invite: [
-      'Ti appassionano software, firmware o reti?',
-      'Ti piace progettare, sviluppare, o analizzare e proporre architetture di rete?',
-      'Da noi trovi un lavoro che dà soddisfazione e una carriera che continua a crescere.',
-    ],
+    lead: 'A Milano e Torino cerchiamo persone che sviluppano software e firmware, testano sistemi e gestiscono reti.',
     p1: 'Lavorare in Tecneva significa far parte di una società attenta alla crescita professionale ed economica dei propri collaboratori, perché sa che il suo valore sono le persone. Il management chiede molto, ma nulla che non chieda a se stesso.',
     p2: 'Per questo abbiamo preparato percorsi di carriera tecnica e commerciale per i nostri dipendenti.',
     reqTitle: 'Cosa ti chiediamo',
@@ -155,7 +132,6 @@ const it = {
       'Condividere pienamente la nostra missione: soddisfare il cliente.',
     ],
     openTitle: 'Posizioni aperte',
-    workplace: 'Luogo di lavoro',
     apply: 'Candidati',
     spontaneous:
       "Se pensi di avere le caratteristiche per far parte del nostro team e non ci sono posizioni aperte adeguate al tuo profilo, inviaci comunque il tuo CV, mettendo nell'oggetto dell'email: developer o tester, ambiente Java, .Net o Embedded, anzianità professionale, luogo di lavoro desiderato. Esempio: Developer Java/J2EE (3 anni) - Milano.",
@@ -169,8 +145,8 @@ const it = {
     careerAsk: 'Chiedi informazioni dettagliate sui percorsi di carriera scrivendo a',
   },
   contact: {
-    title: 'Contattaci',
-    lead: 'Dove la storia è cominciata: Novara. Scrivici per un progetto, una consulenza o il prossimo passo della tua carriera.',
+    title: 'Parliamone.',
+    details: 'Sedi e dati societari',
     doors: [
       { who: 'Per un progetto o una consulenza', key: 'sales' },
       { who: 'Per lavorare con noi', key: 'jobs' },
@@ -197,15 +173,16 @@ const en: Copy = {
   },
   nav: {
     stations: {
-      benvenuto: 'Novara, 2007',
+      benvenuto: 'Start',
       'chi-siamo': 'About us',
-      missione: 'Our promises',
+      missione: 'People and projects',
       servizi: 'How we work',
       prodotti: 'Isarflow and partners',
       'lavora-con-noi': 'Careers',
       contatti: 'Contact',
     },
     cta: 'Contact us',
+    back: 'Back to top',
     switchLabel: 'Italiano',
     switchShort: 'IT',
     skip: 'Skip to content',
@@ -217,29 +194,19 @@ const en: Copy = {
     meta: 'Software Development & Consulting. Novara, Italy, since 2007.',
   },
   about: {
-    title: 'Twenty years of software, between Silicon Valley and Italy.',
-    founders: 'Founded in 2007 by Matteo Cardano and Sergio Spanio.',
-    p1: 'For twenty years our partners developed complex software solutions, in the heart of Silicon Valley and in Italy, at world-leading companies such as Cisco, Oracle and Vodafone.',
-    p2: 'Tecneva grew out of that experience: Time & Material consulting and turnkey projects, with the same competence and the same enthusiasm.',
-    p3: 'The method is the one learned there: select and motivate the best consultants, and manage projects efficiently and to a high standard. Our promises rest on it.',
-    words: ['Silicon Valley', 'Cisco', 'Oracle', 'Vodafone', 'Italy'],
+    title: 'Novara,',
+    p1: 'Matteo Cardano and Sergio Spanio founded Tecneva after twenty years developing software in Silicon Valley and Italy at companies including Cisco, Oracle and Vodafone.',
+    p2: 'They brought one question back to Novara. We still ask it at the start of every project.',
   },
   mission: {
-    title: 'Words have no value unless they are put into practice.',
-    transparency: {
-      title: 'Transparency and integrity',
-      p: "If we don't have the technical resources or the time for the project you are asking for, or we don't have consultants with the skills you need, you will be told straight away, and we will help you find an alternative solution together with our partners.",
-      promises: [
-        "We don't provide consultants who are unfit for our clients' needs.",
-        "We don't promise unrealistic costs and timelines for turnkey projects just to win the contract.",
-      ],
-    },
+    title: 'Who will join the team?',
+    lead: 'Before we recommend a consultant, we work through the skills, time and budget you need. If we fall short, we tell you straight away and look for an alternative with our partners.',
     enthusiasm: {
       title: 'Enthusiasm and competence',
       p: "Hiring and career development for our employees and collaborators are based on techniques learned and refined at the world's leading software companies, applied with care, patience and rigour to ensure enthusiastic, competent people. This gives us a very low turnover, which benefits the continuity and quality of our consulting and the maintenance of the projects we build for our clients.",
     },
     statement: {
-      title: 'Our mission, in two points.',
+      title: 'Our commitment to clients and consultants',
       items: [
         'To satisfy our clients by providing consultants and software solutions of the highest quality at reasonable, competitive costs, with transparency, integrity, enthusiasm and competence.',
         'To give our employees the opportunity to grow their careers, professionally and financially, by encouraging the continuous development of their skills with regular training and refresher courses.',
@@ -248,31 +215,27 @@ const en: Copy = {
   },
   services: {
     title: 'How we work',
-    lead: 'Two ways to work with us, turnkey or Time & Material, and one goal: our clients’ satisfaction.',
+    lead: 'We can join your team or take on the whole project, from requirements to maintenance.',
     items: [
-      { icon: 'briefcase', title: 'Turnkey solutions', text: 'In telecom, banking and enterprise: from the client’s functional requirements to development, testing, certification, release, support and maintenance.' },
-      { icon: 'code', title: 'Java/J2EE, .Net, Embedded', text: 'Applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.' },
-      { icon: 'layers', title: 'SAP', text: 'A Business Unit since 2008 on the PM, PS and MM modules, with ABAP development and integration with external systems.' },
-      { icon: 'route', title: 'Network monitoring', text: 'Non-invasive network monitoring and planning, based on NetFlow and Isarflow.' },
-      { icon: 'doc', title: 'CMS and DMS', text: 'Solutions based on Alfresco, SharePoint and Q-DM.' },
-      { icon: 'person', title: 'Time & Material consulting', text: 'For large consulting firms, on national and international projects: project management, software and firmware development, QA and system testing, network, system & DB administration.' },
+      { title: 'Time & Material consulting', text: 'We support teams with project management, software and firmware development, testing, and network, system and database administration.' },
+      { title: 'Turnkey solutions', text: 'We handle development, testing, certification, deployment and maintenance for banks, telecom operators and large businesses.' },
+      { title: 'Java/J2EE, .Net, Embedded', text: 'Applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.' },
+      { title: 'SAP', text: 'A Business Unit since 2008 on the PM, PS and MM modules, with ABAP development and integration with external systems.' },
+      { title: 'CMS and DMS', text: 'Solutions based on Alfresco, SharePoint and Q-DM.' },
+      { title: 'Network monitoring', text: 'We use Isarflow to analyse NetFlow data, see where traffic builds up and plan network changes.' },
     ],
-    done: 'Six fields, one network.',
   },
   network: {
     places: {
       novara: 'Novara',
-      novaraNote: 'Registered and operating office',
       milano: 'Milan',
       torino: 'Turin',
-      jobsNote: 'Open positions',
-      valley: 'Silicon Valley',
-      valleyNote: "Where our partners' experience began",
     },
   },
   products: {
-    title: 'Isarflow. Network planning and control.',
-    lead: 'We work on networks as a product too: we are the exclusive distributor in Italy of Isarflow. It builds on NetFlow, the protocol available on every router on the market, to analyse IP network traffic flows non-invasively. It is used for:',
+    title: 'What’s slowing down the network?',
+    lead: 'To find out, we use Isarflow. We’re its exclusive distributor in Italy. It reads NetFlow records from routers to show how IP traffic moves without disrupting the network.',
+    more: 'What you can do with Isarflow',
     uses: [
       'Finding the causes of malfunctions',
       'Network planning',
@@ -280,9 +243,7 @@ const en: Copy = {
       'Active network security control',
       'Automatic allocation of network usage costs to different user groups',
     ],
-    roi: 'With the guarantee of a very fast return on investment.',
     links: { sales: 'Sales enquiries', brochure: 'Product brochure (PDF, Italian)', site: 'Isarflow website' },
-    diagram: { routers: 'Routers', flows: 'NetFlow data', collector: 'Isarflow', insight: 'Analysis' },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
       'When a project needs skills we do not have, we say so and bring in our partners: quality software products and consultants who are experts in their fields, with experience, professionalism and passion.',
@@ -301,11 +262,7 @@ const en: Copy = {
   },
   careers: {
     title: 'The next project could be yours.',
-    invite: [
-      'Passionate about software, firmware or networks?',
-      'Enjoy designing, developing, or analysing and proposing network architectures?',
-      'With us you will find a satisfying job and a career that keeps growing.',
-    ],
+    lead: 'In Milan and Turin we’re looking for people who develop software and firmware, test systems and manage networks.',
     p1: 'Working at Tecneva means being part of a company that cares about the professional and financial growth of its people, because it knows its value is its people. Management asks a lot, but nothing it does not ask of itself.',
     p2: 'That is why we have designed technical and commercial career paths for our employees.',
     reqTitle: 'What we ask of you',
@@ -316,7 +273,6 @@ const en: Copy = {
       'Fully sharing our mission: satisfying the client.',
     ],
     openTitle: 'Open positions',
-    workplace: 'Workplace',
     apply: 'Apply',
     spontaneous:
       "If you think you have what it takes to join our team and there are no open positions that fit your profile, send us your CV anyway, with this in the email subject: developer or tester, Java, .Net or Embedded environment, years of experience, preferred workplace. Example: Java/J2EE Developer (3 years) - Milan.",
@@ -330,8 +286,8 @@ const en: Copy = {
     careerAsk: 'For detailed information on career paths, write to',
   },
   contact: {
-    title: 'Contact us',
-    lead: 'Where the story began: Novara. Write to us for a project, a consultancy or the next step in your career.',
+    title: 'Let’s talk.',
+    details: 'Offices and company details',
     doors: [
       { who: 'For a project or consultancy', key: 'sales' },
       { who: 'To work with us', key: 'jobs' },

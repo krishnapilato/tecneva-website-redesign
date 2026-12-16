@@ -1,21 +1,9 @@
-// The network world: the dot map of Italy, laid back in perspective and never still.
-// It opens as the Tecneva wordmark, whose points fly into the map (the opening); traffic runs along its links;
-// and each service the visitor reads lights its own web of points across the whole country (the peak).
-// Plain 2D canvas with a hand-rolled perspective projection: no WebGL needed for ~600 points.
 import { italyDots, project, PLACES, MAP_HALF_H, type Vec2 } from './italy';
 
-/** One web per service in the services act. */
-export const SECTORS = 6;
-
-export interface WorldState {
-  focus: number; // 0 the whole map, 1 the camera close on Novara
-  tilt: number; // radians the map lies back from facing the viewer
-  dim: number; // 0..1 brightness of the unlit network
-  lit: number; // 0..SECTORS service webs lit, one after another; SECTORS..SECTORS+1 the completion flash
-  flow: number; // 0..1 traffic running along the links
-  toMilano: number; // 0..1 routes drawn out of Novara
-  toTorino: number;
-  toValley: number;
+interface WorldState {
+  scene: number;
+  service: number;
+  lay: number;
   logo: number; // 0..1 points held in the shape of the Tecneva wordmark (the opening)
   mark: number; // 0..1 the solid wordmark drawn before it turns into points
   tint: number; // 0 brand orange, 1 the grey of the points
@@ -24,27 +12,19 @@ export interface WorldState {
 }
 
 interface Options {
-  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
   labels?: HTMLElement | null;
   pointer?: boolean; // the map turns a little towards the pointer
-  ambient?: boolean; // traffic, breathing hub and drift; off under reduced motion
+  layers: number;
+  signal: AbortSignal;
   logoSrc?: string;
 }
 
-type PlaceKey = keyof typeof PLACES | 'valley';
-type RouteKey = 'toMilano' | 'toTorino' | 'toValley';
+type PlaceKey = keyof typeof PLACES;
 
 const MAP_Z = 3;
 const INK = '236,238,240';
 const ORANGE = '255,102,0';
-// Routes from Novara: to the open-position cities, and the founders' origin abroad (drawn off the map, to the west).
-const ROUTES: { to: PlaceKey; key: RouteKey; bend: number }[] = [
-  { to: 'milano', key: 'toMilano', bend: -0.35 },
-  { to: 'torino', key: 'toTorino', bend: 0.35 },
-  { to: 'valley', key: 'toValley', bend: 0.25 },
-];
-const VALLEY: Vec2 = [-1.6, -1.5];
-
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -63,41 +43,28 @@ function rng(seed: number) {
   };
 }
 
-export function createWorld({ canvas, labels, pointer = false, ambient = false, logoSrc }: Options) {
-  const ctx = canvas.getContext('2d')!;
+export function createWorld({ ctx, labels, pointer = false, signal, layers, logoSrc }: Options) {
+  const { canvas } = ctx;
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const spacing = small ? 0.064 : 0.049;
   const map = italyDots(spacing);
   const n = map.length;
   const rand = rng(2007);
 
-  // Base network: each point to one random hex neighbour, a sparse net rather than a mesh.
-  // Service webs: every point belongs to one of SECTORS webs spread over the whole country (fields of work, not regions),
-  // linked to its nearest web-mates so each web reads as its own network when it lights.
-  const sector = new Uint8Array(n);
-  for (let i = 0; i < n; i++) sector[i] = Math.floor(rand() * SECTORS);
+  // Keep the opening's seeded point order, including its original neighbour sampling.
+  const sector = Array.from({ length: n }, () => Math.floor(rand() * layers));
   const links: number[] = [];
-  const webs: number[][] = Array.from({ length: SECTORS }, () => []);
-  const seen = new Set<number>();
-  const addWeb = (i: number, j: number) => {
-    const key = Math.min(i, j) * n + Math.max(i, j);
-    if (seen.has(key)) return;
-    seen.add(key);
-    webs[sector[i]].push(i, j);
-  };
   for (let i = 0; i < n; i++) {
     const near: number[] = [];
-    let b1 = -1, d1 = Infinity, b2 = -1, d2 = Infinity;
+    let peers = 0;
     for (let j = 0; j < n; j++) {
       if (j === i) continue;
       const d = Math.hypot(map[i][0] - map[j][0], map[i][1] - map[j][1]);
       if (d < spacing * 1.05) near.push(j);
-      if (sector[j] !== sector[i]) continue;
-      if (d < d1) { b2 = b1; d2 = d1; b1 = j; d1 = d; } else if (d < d2) { b2 = j; d2 = d; }
+      if (sector[j] === sector[i] && d < spacing * 4.5) peers++;
     }
     if (near.length && rand() < 0.8) links.push(i, near[Math.floor(rand() * near.length)]);
-    if (b1 >= 0 && d1 < spacing * 4.5) addWeb(i, b1);
-    if (b2 >= 0 && d2 < spacing * 4.5 && rand() < 0.6) addWeb(i, b2);
+    if (peers >= 2) rand();
   }
   const adj: number[][] = Array.from({ length: n }, () => []);
   for (let k = 0; k < links.length; k += 2) { adj[links[k]].push(links[k + 1]); adj[links[k + 1]].push(links[k]); }
@@ -122,14 +89,12 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     novara: project(PLACES.novara),
     milano: project(PLACES.milano),
     torino: project(PLACES.torino),
-    valley: VALLEY,
   };
   const labelEls = new Map<string, HTMLElement>();
-  const labelW = new Map<string, number>(); // measured once per size, never inside the hot path's write phase
   labels?.querySelectorAll<HTMLElement>('[data-place]').forEach((el) => labelEls.set(el.dataset.place!, el));
 
   const state: WorldState = {
-    focus: 0, tilt: 0, dim: 1, lit: 0, flow: 0, toMilano: 0, toTorino: 0, toValley: 0,
+    scene: 0, service: 0, lay: 0,
     logo: 0, mark: 0, tint: 0, dots: 1, hub: 0,
   };
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -239,9 +204,8 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
   function resize() {
     const nw = window.innerWidth, nh = window.innerHeight;
     // Ignore mobile URL-bar height jitter: only a real resize re-lays the canvas.
-    if (nw === w && Math.abs(nh - h) < 120) return;
+    if (nw === w && (nh === h || (compact() && Math.abs(nh - h) < 100 && nh > 560))) return;
     w = nw; h = nh;
-    labelW.clear();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     f = Math.min(h * 1.02, w * 1.25);
     canvas.width = Math.round(w * dpr);
@@ -256,7 +220,8 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
   const v3 = [0, 0, 0];
   function orient() {
     const held = 1 - clamp(state.logo);
-    const pitch = state.tilt + ptr.y * 0.06 * held;
+    const pitch = state.lay * (compact() ? .385 : .55) * (1 - smooth(5, 7, state.scene))
+      * (1 - .46 * (weight(1) + weight(5))) + ptr.y * .06 * held;
     const yaw = ptr.x * 0.09 * held;
     cosP = Math.cos(pitch); sinP = Math.sin(pitch); cosY = Math.cos(yaw); sinY = Math.sin(yaw);
   }
@@ -268,26 +233,32 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     return v3;
   }
 
+  const compact = () => w < 600 || (w < 900 && h > 560);
+  const weight = (scene: number) => clamp(1 - Math.abs(state.scene - scene));
+
   function camera() {
-    const wide = w > 900;
-    const fo = ease(clamp(state.focus));
-    // Whole map: to the right of the copy column on wide screens. On phones the whole country has to fit the band
-    // above the panels (the peak is unreadable with half of Italy under a panel): the camera backs off until the map
-    // is about 36% of the screen tall, centred a quarter of the way down.
-    let mx = (-w * 0.23 * MAP_Z) / f, my = 0, mz = 0;
+    const wide = !compact();
+    const focus = weight(1) + weight(5);
+    const center = clamp(state.scene - 6);
+    let mx = (-w * .23 * MAP_Z) / f, my = 0, mz = 0;
     if (!wide) {
-      const s = (h * 0.36) / (2 * MAP_HALF_H * Math.max(0.5, cosP));
-      mx = 0; mz = MAP_Z - f / s; my = (h * 0.24) / s;
+      const s = h * .36 / (2 * MAP_HALF_H * cosP);
+      mx = 0; mz = MAP_Z - f / s; my = h * .24 / s;
     }
     const [nx, ny, nz] = toWorld(...places.novara);
-    const dz = 0.9;
-    const fx = nx - ((wide ? w * 0.2 : 0) * dz) / f, fy = ny + ((wide ? 0 : h * 0.18) * dz) / f;
-    // A slow drift so the map is never quite still.
-    const drift = ambient ? 1 : 0;
+    // Keep the entire coastline to the right as the hero title arrives.
+    if (wide) {
+      mz = Math.min(0, MAP_Z - f / (.225 * w)) * state.lay;
+      mx *= (MAP_Z - mz) / MAP_Z;
+    }
+    const dz = f / Math.min(w * (wide ? .69 : 1.05), h * (wide ? 1.2 : .73));
+    const fx = nx - ((wide ? w * .23 : 0) * dz) / f;
+    const fy = ny + ((wide ? 0 : h * .24) * dz) / f;
+    const scale = Math.min(h * .32, w * .4);
     return {
-      x: lerp(mx, fx, fo) + Math.sin(now * 0.00021) * 0.014 * drift,
-      y: lerp(my, fy, fo) + Math.cos(now * 0.00017) * 0.01 * drift,
-      z: lerp(mz, nz - dz, fo),
+      x: lerp(lerp(mx, fx, focus), 0, center) + Math.sin(now * .00021) * .014,
+      y: lerp(lerp(my, fy, focus), 0, center) + Math.cos(now * .00017) * .01,
+      z: lerp(lerp(mz, nz - dz, focus), MAP_Z - f / scale, center),
     };
   }
 
@@ -306,6 +277,25 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     });
     ctx.globalAlpha = 1;
   }
+
+  // Give every dot a permanent address in the weave, on a service plane and in a traffic stream.
+  const hot = new Float32Array(n);
+  const columns = Math.round(Math.sqrt(n / layers));
+  const points = map.map((_, i) => {
+    const layer = Math.floor(i * layers / n);
+    const start = Math.ceil(layer * n / layers);
+    const count = Math.ceil((layer + 1) * n / layers) - start;
+    const j = i - start;
+    const row = Math.floor(j / columns);
+    return {
+      layer, j, count,
+      distance: Math.hypot(map[i][0] - places.novara[0], map[i][1] - places.novara[1]),
+      u: j % columns / (columns - 1) - .5,
+      v: row / Math.floor((count - 1) / columns) - .5,
+      angle: i / n * Math.PI * 4,
+      strand: i < n / 2 ? -1 : 1,
+    };
+  });
 
   function draw(t: number) {
     frame = 0;
@@ -334,6 +324,23 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
       ctx.restore();
     }
 
+    const ring = weight(2), stack = weight(3), wave = weight(4);
+    const shape = ring + stack + wave;
+    const narrow = compact();
+    const cx = w * (narrow ? .5 : .27 + .48 * smooth(3.2, 3.8, state.scene));
+    const cy = h * (narrow ? .258 : .51);
+    const size = narrow ? Math.min(h * .287, w * .7) : Math.min(w * .39, h * .58);
+    const phase = now * .00036;
+    const rotation = .72 + .45 * (state.service / layers) + .12 * ptr.x + .05 * Math.sin(phase);
+    const ca = Math.cos(rotation), sn = Math.sin(rotation);
+    const lastLayer = layers - 1;
+    const active = Math.min(lastLayer, Math.floor(state.service));
+    const origin = weight(1);
+    const pulse = (now * .00017) % .75;
+    const settled = clamp(state.scene - 6);
+    const dim = .7 + .25 * settled - .34 * (origin + weight(5));
+    const sweep = state.service - active;
+
     // Project every point once.
     for (let i = 0; i < n; i++) {
       let [x, y, z] = toWorld(map[i][0], map[i][1]);
@@ -351,7 +358,61 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
       sy[i] = h / 2 + (y - cam.y) * s;
       sr[i] = clamp(0.0055 * s, 0.6, 10);
       // Haze: the far side of the tilted map fades, which is most of what reads as depth.
-      sa[i] = state.dots * (1 - 0.55 * band(dz, 2.4, 4.4)) * lerp(state.dim, 1, l);
+      sa[i] = state.dots * (1 - 0.55 * band(dz, 2.4, 4.4)) * lerp(dim, 1, l);
+      if (state.lay > 0) {
+        const edge = narrow ? 1 - smooth(.39, .435, sy[i] / h) : smooth(.5, .56, sx[i] / w);
+        if (narrow) sr[i] = Math.max(sr[i], 1.12 * state.lay);
+        sa[i] *= lerp(1, edge, state.lay * (1 - settled));
+      }
+
+      const pulseLight = origin * (1 - smooth(0, .055, Math.abs(points[i].distance - pulse)));
+      hot[i] = pulseLight;
+      sa[i] = Math.min(1, sa[i] * (1 + 1.8 * pulseLight));
+      if (!shape) continue;
+      const { layer, j, count, u, v, angle, strand } = points[i];
+      let px = 0, py = 0, depth = 0;
+      if (ring) {
+        // Two inclined loops pass through each other. Each point winds around its loop's axis.
+        const a = angle + phase * .42 + ptr.x * .2;
+        const b = angle * 9 + phase + i * 2.4;
+        const radius = .32 + .054 * Math.cos(b);
+        const x = .195 * strand + radius * Math.cos(a);
+        const y = radius * Math.sin(a);
+        const z = .057 * Math.sin(b);
+        const dy = y * .74 - strand * z * .68;
+        px += ring * (x * .81 + dy * .58) * (narrow ? 1 : .84);
+        py += ring * (dy * .81 - x * .58);
+        depth += ring * (strand * y * .68 + z * .74);
+        hot[i] += strand > 0 ? ring : 0;
+      }
+      if (stack) {
+        const z = u * sn + v * ca;
+        const highlight = layer === active ? 1 : 0;
+        const scan = highlight * Math.exp(-65 * (sweep - u - .5) ** 2);
+        px += stack * (u * ca - v * sn) * .63;
+        py += stack * ((layer / lastLayer - .5) * .79 + z * .22);
+        depth += stack * (z * .16 + .075 * scan);
+        hot[i] += stack * highlight;
+      }
+      if (wave) {
+        const t = j / (count - 1);
+        const a = t * 7.5 - phase * 1.6 + layer * .46;
+        px += wave * (t - .5) * 1.03;
+        py += wave * (.215 * Math.sin(a) + (layer / lastLayer - .5) * .34);
+        depth += wave * .24 * Math.cos(a) * Math.sin(Math.PI * t);
+        hot[i] += wave * (layer === lastLayer ? 1 : .85 * Math.pow(.5 + .5 * Math.cos(12 * t - phase * 5 + layer), 10));
+      }
+      const perspective = 1 / (1 - depth);
+      const arc = Math.sin(Math.PI * shape) * lift[i];
+      sx[i] = lerp(sx[i], cx, shape) + size * (px * perspective + arc * .13 * Math.cos(angle));
+      sy[i] = lerp(sy[i], cy, shape) + size * (py * perspective + arc * .24 * Math.sin(angle));
+      const lit = layer === active ? 1 : layer < active ? .69 : .26;
+      sa[i] = clamp(sa[i] * (1 - shape) + (.78 * ring + lit * stack + .81 * wave) * perspective);
+      if (!narrow && shape < 1) {
+        const clear = ring > .5 ? 1 - smooth(.43, .5, sx[i] / w) : smooth(.5, .57, sx[i] / w);
+        sa[i] *= lerp(1, clear, 1 - smooth(.1, .46, Math.min(shape, 1 - shape)));
+      }
+      sr[i] = lerp(sr[i], clamp(size * .0045, 1.25, 3.5) * perspective, shape);
     }
 
     // Base links, alpha-bucketed so the canvas strokes a handful of paths instead of hundreds.
@@ -360,71 +421,52 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     const segs: number[][] = Array.from({ length: BUCKETS }, () => []);
     for (let k = 0; k < links.length; k += 2) {
       const i = links[k], j = links[k + 1];
-      const a = Math.min(sa[i], sa[j]) * 0.32 * (1 - band(Math.max(sl[i], sl[j]), 0, 0.08));
+      const a = (1 - smooth(0, .18, shape)) * Math.min(sa[i], sa[j]) * 0.32 * (1 - band(Math.max(sl[i], sl[j]), 0, 0.08));
       if (a < 0.03) continue;
       segs[Math.min(BUCKETS - 1, Math.floor((a / 0.32) * BUCKETS))].push(sx[i], sy[i], sx[j], sy[j]);
     }
     strokeBuckets(segs, INK, 1, 0.32);
 
-    // Service webs. The web being read draws itself in orange; the ones already read stay lit in white;
-    // past the last one the whole network flashes orange once.
-    const lit = state.lit;
-    const current = lit < SECTORS ? Math.floor(lit) : -1;
-    const flash = Math.sin(Math.PI * clamp(lit - SECTORS));
-    const webAmount = (k: number) => ease(clamp(lit - k));
-    for (let k = 0; k < SECTORS; k++) {
-      const a = webAmount(k);
-      if (a <= 0) continue;
-      const web = webs[k];
-      const hot = k === current;
-      ctx.lineWidth = hot ? 1.4 : 1.1;
-      const pass = (rgb: string, alpha: number) => {
-        if (alpha < 0.02) return;
-        ctx.strokeStyle = `rgb(${rgb})`;
-        ctx.globalAlpha = alpha;
+    // Only join neighbours once the new surface has taken shape.
+    const wire = smooth(.76, 1, Math.max(stack, wave));
+    if (wire > 0) {
+      for (let k = 0; k < layers; k++) {
+        const start = Math.ceil(k * n / layers);
+        const end = start + points[start].count;
+        const highlight = k === active;
         ctx.beginPath();
-        for (let m = 0; m < web.length; m += 2) {
-          const i = web[m], j = web[m + 1];
-          if (sa[i] < 0.02 || sa[j] < 0.02) continue;
-          ctx.moveTo(sx[i], sy[i]);
-          ctx.lineTo(lerp(sx[i], sx[j], a), lerp(sy[i], sy[j], a));
+        for (let i = start; i < end; i++) {
+          const { j } = points[i];
+          if (j && (wave > .5 || j % columns)) {
+            ctx.moveTo(sx[i - 1], sy[i - 1]); ctx.lineTo(sx[i], sy[i]);
+          }
+          if (stack > .5 && j >= columns) {
+            ctx.moveTo(sx[i - columns], sy[i - columns]); ctx.lineTo(sx[i], sy[i]);
+          }
         }
+        ctx.strokeStyle = `rgb(${highlight ? ORANGE : INK})`;
+        ctx.lineWidth = highlight ? 1.35 : .8;
+        ctx.globalAlpha = wire * (highlight ? .65 : k < active ? .27 : .11);
         ctx.stroke();
-      };
-      if (hot) pass(ORANGE, 0.9 * state.dots);
-      else { pass(INK, 0.5 * state.dots * (1 - flash)); pass(ORANGE, 0.9 * state.dots * flash); }
+      }
     }
-    ctx.globalAlpha = 1;
-
-    // Points: near ones larger (perspective does that), lit ones larger again.
-    const dot = (i: number, r: number) => {
+    for (let i = 0; i < n; i++) {
+      if (sa[i] < .02) continue;
+      const r = sr[i];
+      ctx.globalAlpha = sa[i];
+      const heat = clamp(hot[i]);
+      ctx.fillStyle = heat === 0 ? `rgb(${INK})` : heat === 1 ? `rgb(${ORANGE})`
+        : `rgb(${236 + 19 * heat},${238 - 136 * heat},${240 - 240 * heat})`;
       if (r < 1.4) ctx.fillRect(sx[i] - r, sy[i] - r, r * 2, r * 2);
       else { ctx.beginPath(); ctx.arc(sx[i], sy[i], r, 0, Math.PI * 2); ctx.fill(); }
-    };
-    ctx.fillStyle = `rgb(${INK})`;
-    for (let i = 0; i < n; i++) {
-      if (sa[i] < 0.02 || webAmount(sector[i]) > 0) continue;
-      ctx.globalAlpha = sa[i];
-      dot(i, sr[i]);
-    }
-    for (let i = 0; i < n; i++) {
-      const a = webAmount(sector[i]);
-      if (a <= 0 || sa[i] < 0.02) continue;
-      const hot = sector[i] === current;
-      const r = sr[i] * (1 + 0.6 * a);
-      const alpha = Math.max(sa[i], a * state.dots);
-      ctx.fillStyle = `rgb(${hot ? ORANGE : INK})`;
-      ctx.globalAlpha = alpha;
-      dot(i, r);
-      if (!hot && flash > 0.02) { ctx.fillStyle = `rgb(${ORANGE})`; ctx.globalAlpha = alpha * flash; dot(i, r); }
     }
     ctx.globalAlpha = 1;
 
     // Traffic.
-    const live = ambient ? state.flow * state.dots : 0;
+    const live = .35 * (1 - state.logo) * state.dots * (1 - smooth(0, .15, shape)) * (1 - settled);
     if (live > 0.01) {
-      const count = Math.round(PK * clamp(state.flow));
-      const speed = 1.2 + 2.4 * state.flow;
+      const count = Math.round(PK * clamp(live));
+      const speed = 1.2 + 2.4 * live;
       ctx.strokeStyle = `rgb(${INK})`;
       ctx.fillStyle = `rgb(${INK})`;
       ctx.lineWidth = 1.5;
@@ -433,7 +475,7 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
         while (pkT[k] >= 1) { pkT[k] -= 1; hop(k, pkB[k], pkA[k]); }
         if (k >= count) continue;
         const i = pkA[k], j = pkB[k];
-        if (sa[i] < 0.02 || sa[j] < 0.02 || sl[i] > 0 || sl[j] > 0) continue;
+        if (sa[i] < 0.2 || sa[j] < 0.2 || sl[i] > 0 || sl[j] > 0) continue;
         const p = pkT[k], q = Math.max(0, p - 0.45);
         const x = lerp(sx[i], sx[j], p), y = lerp(sy[i], sy[j], p);
         ctx.globalAlpha = 0.45 * live;
@@ -445,8 +487,8 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
       ctx.globalAlpha = 1;
     }
 
-    drawPlaces(cam, flash);
-    if (ambient || Math.abs(ptr.tx - ptr.x) > 0.001 || Math.abs(ptr.ty - ptr.y) > 0.001) request();
+    drawPlaces(cam, (1 - shape) * (1 - settled));
+    if (state.dots > 0) request();
   }
 
   function screenOf(p: Vec2, cam: { x: number; y: number; z: number }): Vec2 {
@@ -455,68 +497,46 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     return [w / 2 + (x - cam.x) * s, h / 2 + (y - cam.y) * s];
   }
 
-  function drawPlaces(cam: { x: number; y: number; z: number }, flash: number) {
-    const landed = 1 - clamp(state.logo);
-    const pos = {} as Record<PlaceKey, Vec2>;
-    (Object.keys(places) as PlaceKey[]).forEach((k) => (pos[k] = screenOf(places[k], cam)));
-    const [ax, ay] = pos.novara;
+  function drawPlaces(cam: { x: number; y: number; z: number }, visible: number) {
+    const [ax, ay] = screenOf(places.novara, cam);
+    const landed = (1 - clamp(state.logo)) * visible;
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = `rgb(${ORANGE})`;
     ctx.fillStyle = `rgb(${ORANGE})`;
-
-    for (const r of ROUTES) {
-      const p = ease(clamp(state[r.key])) * landed;
-      if (p <= 0) continue;
-      const [bx, by] = pos[r.to];
-      // Quadratic arc, bent sideways from the straight line; drawn up to p by sampling.
-      const mx = (ax + bx) / 2 - (by - ay) * r.bend, my = (ay + by) / 2 + (bx - ax) * r.bend;
-      ctx.globalAlpha = 1;
+    const route = smooth(.35, .97, weight(5));
+    const label = (key: PlaceKey, x: number, y: number, opacity: number) => {
+      const el = labelEls.get(key);
+      if (!el) return;
+      el.style.opacity = String(opacity);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    };
+    for (const city of ['milano', 'torino'] as const) {
+      const [x, y] = screenOf(places[city], cam);
+      ctx.globalAlpha = route;
       ctx.beginPath();
       ctx.moveTo(ax, ay);
-      const steps = 40;
-      for (let s = 1; s <= steps * p; s++) {
-        const t = s / steps, u = 1 - t;
-        ctx.lineTo(u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by);
-      }
+      ctx.quadraticCurveTo((ax + x) / 2, ay - Math.abs(x - ax) * .54, x, y);
       ctx.stroke();
-      if (r.to !== 'valley') {
-        ctx.globalAlpha = band(p, 0.85, 1);
-        ctx.beginPath(); ctx.arc(bx, by, 3.5, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      label(city, x, y, route);
     }
 
     // Novara: the hub, with a ring that opens as it lights and breathes while the network is live.
     const ring = ease(clamp(state.hub)) * landed;
     if (ring > 0) {
-      const breath = ambient ? (0.5 + 0.5 * Math.sin(now * 0.0022)) * 5 : 0;
+      const breath = (0.5 + 0.5 * Math.sin(now * 0.0022)) * 5;
       ctx.globalAlpha = ring;
-      ctx.beginPath(); ctx.arc(ax, ay, 5.5 + 2 * flash, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ax, ay, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = ring * (0.75 - 0.35 * (breath / 5));
-      ctx.beginPath(); ctx.arc(ax, ay, 6 + 16 * ring + breath + 14 * flash, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax, ay, 6 + 16 * ring + breath, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    labelEls.forEach((el, key) => {
-      const p = pos[key as PlaceKey];
-      if (!p) return;
-      const route = ROUTES.find((r) => r.to === key);
-      let show = key === 'novara' ? ring : band(state[route!.key] * landed, 0.6, 1);
-      // Close on Novara, the cities around it are context; the off-map origin is pinned to the edge and stays.
-      if (key === 'milano' || key === 'torino') show *= 1 - band(state.focus, 0, 0.4);
-      let lw2 = labelW.get(key);
-      if (lw2 === undefined) labelW.set(key, (lw2 = el.offsetWidth));
-      const anchor = el.dataset.anchor;
-      let x = key === 'valley' ? Math.max(24, p[0]) : p[0];
-      if (anchor === 'left') x = Math.max(x, lw2 + 20);
-      if (anchor === 'right') x = Math.min(x, w - lw2 - 20);
-      const y = key === 'valley' ? Math.max(96, p[1]) : p[1];
-      el.style.opacity = String(show);
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    });
+    label('novara', ax, ay, ring);
   }
 
   function request() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!frame && !signal.aborted) frame = requestAnimationFrame(draw);
   }
 
   function set(next: Partial<WorldState>) {
@@ -528,15 +548,16 @@ export function createWorld({ canvas, labels, pointer = false, ambient = false, 
     if (changed) request();
   }
 
-  window.addEventListener('resize', resize);
+  signal.addEventListener('abort', () => cancelAnimationFrame(frame));
+  window.addEventListener('resize', resize, { signal });
   if (pointer) {
     window.addEventListener('pointermove', (e) => {
       ptr.tx = (e.clientX / w) * 2 - 1;
       ptr.ty = (e.clientY / h) * 2 - 1;
       request();
-    }, { passive: true });
+    }, { passive: true, signal });
   }
   resize();
 
-  return { set, ready, get state() { return { ...state }; } };
+  return { set, ready };
 }
