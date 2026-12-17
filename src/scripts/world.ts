@@ -23,7 +23,7 @@ interface Options {
 type PlaceKey = keyof typeof PLACES;
 
 const MAP_Z = 3;
-const INK = '236,238,240';
+const INK = '108,108,108'; // the original site's grey: points, links, traffic and the wordmark once it turns grey
 const ORANGE = '255,102,0';
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -235,12 +235,19 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
 
   const compact = () => w < 600 || (w < 900 && h > 560);
   const weight = (scene: number) => clamp(1 - Math.abs(state.scene - scene));
+  // Same geometry as global.css (--bar-h, --inset, .copy width), so the map and the shapes sit in the middle of the
+  // half the text leaves free, and are centred on the area under the header rather than on the whole screen.
+  const barH = () => (compact() ? 60 : 72);
+  const inset = () => (w >= 1100 ? Math.max(120, w * .09) : w * .09);
+  const column = () => Math.min(w * .41, 736);
+  const leftCenter = () => inset() + column() / 2;
+  const rightCenter = () => w - inset() - column() / 2;
 
   function camera() {
     const wide = !compact();
     const focus = weight(1) + weight(5);
     const center = clamp(state.scene - 6);
-    let mx = (-w * .23 * MAP_Z) / f, my = 0, mz = 0;
+    let mx = (-(rightCenter() - w / 2) * MAP_Z) / f, my = (-(barH() / 2) * MAP_Z) / f, mz = 0;
     if (!wide) {
       const s = h * .36 / (2 * MAP_HALF_H * cosP);
       mx = 0; mz = MAP_Z - f / s; my = h * .24 / s;
@@ -250,10 +257,11 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
     if (wide) {
       mz = Math.min(0, MAP_Z - f / (.225 * w)) * state.lay;
       mx *= (MAP_Z - mz) / MAP_Z;
+      my *= (MAP_Z - mz) / MAP_Z;
     }
     const dz = f / Math.min(w * (wide ? .69 : 1.05), h * (wide ? 1.2 : .73));
-    const fx = nx - ((wide ? w * .23 : 0) * dz) / f;
-    const fy = ny + ((wide ? 0 : h * .24) * dz) / f;
+    const fx = nx - ((wide ? rightCenter() - w / 2 : 0) * dz) / f;
+    const fy = ny + ((wide ? -barH() / 2 : h * .24) * dz) / f;
     const scale = Math.min(h * .32, w * .4);
     return {
       x: lerp(lerp(mx, fx, focus), 0, center) + Math.sin(now * .00021) * .014,
@@ -317,7 +325,7 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
       ctx.save();
       ctx.translate(w / 2, h / 2);
       ctx.scale(k, k);
-      ctx.globalAlpha = state.mark * state.tint * 0.72;
+      ctx.globalAlpha = state.mark * state.tint * 0.9;
       ctx.drawImage(markGrey, -lw / 2, -lh / 2, lw, lh);
       ctx.globalAlpha = state.mark * (1 - state.tint);
       ctx.drawImage(markOrange, -lw / 2, -lh / 2, lw, lh);
@@ -327,8 +335,8 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
     const ring = weight(2), stack = weight(3), wave = weight(4);
     const shape = ring + stack + wave;
     const narrow = compact();
-    const cx = w * (narrow ? .5 : .27 + .48 * smooth(3.2, 3.8, state.scene));
-    const cy = h * (narrow ? .258 : .51);
+    const cx = narrow ? w * .5 : lerp(leftCenter(), rightCenter(), smooth(3.2, 3.8, state.scene));
+    const cy = narrow ? h * .258 : (h + barH()) / 2;
     const size = narrow ? Math.min(h * .287, w * .7) : Math.min(w * .39, h * .58);
     const phase = now * .00036;
     const rotation = .72 + .45 * (state.service / layers) + .12 * ptr.x + .05 * Math.sin(phase);
@@ -421,11 +429,11 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
     const segs: number[][] = Array.from({ length: BUCKETS }, () => []);
     for (let k = 0; k < links.length; k += 2) {
       const i = links[k], j = links[k + 1];
-      const a = (1 - smooth(0, .18, shape)) * Math.min(sa[i], sa[j]) * 0.32 * (1 - band(Math.max(sl[i], sl[j]), 0, 0.08));
+      const a = (1 - smooth(0, .18, shape)) * Math.min(sa[i], sa[j]) * 0.45 * (1 - band(Math.max(sl[i], sl[j]), 0, 0.08));
       if (a < 0.03) continue;
-      segs[Math.min(BUCKETS - 1, Math.floor((a / 0.32) * BUCKETS))].push(sx[i], sy[i], sx[j], sy[j]);
+      segs[Math.min(BUCKETS - 1, Math.floor((a / 0.45) * BUCKETS))].push(sx[i], sy[i], sx[j], sy[j]);
     }
-    strokeBuckets(segs, INK, 1, 0.32);
+    strokeBuckets(segs, INK, 1, 0.45);
 
     // Only join neighbours once the new surface has taken shape.
     const wire = smooth(.76, 1, Math.max(stack, wave));
@@ -456,7 +464,7 @@ export function createWorld({ ctx, labels, pointer = false, signal, layers, logo
       ctx.globalAlpha = sa[i];
       const heat = clamp(hot[i]);
       ctx.fillStyle = heat === 0 ? `rgb(${INK})` : heat === 1 ? `rgb(${ORANGE})`
-        : `rgb(${236 + 19 * heat},${238 - 136 * heat},${240 - 240 * heat})`;
+        : `rgb(${108 + 147 * heat},${108 - 6 * heat},${108 - 108 * heat})`; // INK to ORANGE
       if (r < 1.4) ctx.fillRect(sx[i] - r, sy[i] - r, r * 2, r * 2);
       else { ctx.beginPath(); ctx.arc(sx[i], sy[i], r, 0, Math.PI * 2); ctx.fill(); }
     }

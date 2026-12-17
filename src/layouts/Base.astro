@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/geist';
+import '@fontsource-variable/ibm-plex-sans';
 import '../styles/global.css';
 
 interface Props {
@@ -46,7 +45,7 @@ const organization = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#121417" />
+    <meta name="theme-color" content="#f3f4f6" />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
     <link rel="icon" href={`${base}/favicon.ico`} />
     <title>{title}</title>
@@ -69,10 +68,16 @@ const organization = {
         var set = function () { document.documentElement.classList.toggle('motion', q.matches); };
         set();
         q.addEventListener('change', set);
-        // The opening (wordmark into Italy) plays only from the top: hold the hero until motion.ts takes over.
-        if (q.matches && !location.hash) {
+        // Every load and every reload opens with the splash (wordmark into Italy), from the top. A link to a section
+        // is not lost: the hash comes out of the URL here, so the browser does not jump, and motion.ts scrolls there
+        // once the opening is over.
+        if (q.matches) {
           document.documentElement.classList.add('intro');
           history.scrollRestoration = 'manual';
+          if (location.hash) {
+            document.documentElement.dataset.target = location.hash.slice(1);
+            history.replaceState(null, '', location.pathname + location.search);
+          }
         }
       })();
     </script>

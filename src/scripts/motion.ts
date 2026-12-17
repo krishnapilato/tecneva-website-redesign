@@ -36,7 +36,18 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     logoSrc: $<HTMLImageElement>('.bar-logo img')?.src,
     layers: services.length, signal: abort.signal,
   });
-  const lenis = new Lenis({ anchors: true, lerp: 0.09 });
+  // Lower lerp and a lighter wheel: each notch glides further and settles more softly between the scene dissolves.
+  const lenis = new Lenis({ anchors: true, lerp: 0.065, wheelMultiplier: 0.85 });
+  // Lenis scrolls to in-page links but lets the browser write the hash too, and a hash in the URL skips the opening
+  // on every reload. Keep the URL clean; the skip link keeps its default so it still moves focus.
+  addEventListener('click', (e) => {
+    if ((e.target as Element).closest?.('a[href^="#"]:not(.skip)')) e.preventDefault();
+  }, { signal: abort.signal });
+  // While a sheet is open it scrolls itself (data-lenis-prevent); the scene behind it holds still.
+  $$('.sheet').forEach((sheet) => sheet.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState === 'open') lenis.stop();
+    else lenis.start();
+  }, { signal: abort.signal }));
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
@@ -126,19 +137,28 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   const reveal = () => {
     root.classList.remove('intro');
     gsap.from('.hero-copy > *', { opacity: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.1 });
-    gsap.from('.bar > *', { opacity: 0, y: -8, duration: 0.8, ease: 'power3.out', stagger: 0.08, delay: 0.2 });
-    gsap.from('.rail', { opacity: 0, duration: 0.8, ease: 'power2.out', delay: 0.4 });
+    // Explicit end values: these elements carry CSS opacity transitions, so a from() tween would read a mid-transition
+    // value as its target and freeze there (the logo stuck at 1% opacity). clearProps hands control back to the CSS.
+    gsap.fromTo('.bar > *', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, delay: 0.2, clearProps: 'opacity,transform' });
+    gsap.fromTo('.rail', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out', delay: 0.4, clearProps: 'opacity' });
   };
-  const playing = root.classList.contains('intro') && scrollY < 4;
+  // A section the visitor linked to (Base.astro took it out of the URL) is reached once the opening is over.
+  const arrive = () => {
+    const target = root.dataset.target && document.getElementById(root.dataset.target);
+    delete root.dataset.target;
+    lenis.start();
+    if (target) lenis.scrollTo(target);
+  };
+  const playing = root.classList.contains('intro');
   if (playing) {
     scrollTo(0, 0);
     lenis.stop();
     Object.assign(o, { logo: 1, mark: 0, tint: 0, dots: 0, hub: 0, lay: 0 });
     apply();
-    const finish = () => { Object.assign(o, { logo: 0, mark: 0, tint: 1, dots: 1, hub: 1, lay: 1 }); apply(); reveal(); lenis.start(); };
+    const finish = () => { Object.assign(o, { logo: 0, mark: 0, tint: 1, dots: 1, hub: 1, lay: 1 }); apply(); reveal(); arrive(); };
     world.ready.then(() => {
       if (abort.signal.aborted) return;
-      const tl = opening = gsap.timeline({ onUpdate: apply, onComplete: () => lenis.start() });
+      const tl = opening = gsap.timeline({ onUpdate: apply, onComplete: arrive });
       tl.to(o, { mark: 1, duration: 0.7, ease: 'power2.out' }, 0.15)
         .to(o, { tint: 1, duration: 0.6, ease: 'power1.inOut' }, '+=0.35')
         .to(o, { mark: 0, dots: 1, duration: 0.55, ease: 'power1.inOut' }, '+=0.05')
@@ -155,18 +175,6 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     apply();
   }
 
-  // The glass catches light from where the pointer is, as the system glass does when the phone moves.
-  const bar = $('.bar')!;
-  let glassFrame = 0, gx = 0.5;
-  const onPointer = (e: PointerEvent) => {
-    gx = e.clientX / innerWidth;
-    if (!glassFrame) glassFrame = requestAnimationFrame(() => {
-      glassFrame = 0;
-      bar.style.setProperty('--glass-angle', `${(100 + gx * 80).toFixed(1)}deg`);
-    });
-  };
-  if (finePointer) addEventListener('pointermove', onPointer, { passive: true });
-
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
   return () => {
@@ -174,7 +182,6 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     opening?.kill();
     observer.disconnect();
     gsap.ticker.remove(tick);
-    removeEventListener('pointermove', onPointer);
     lenis.destroy();
     root.classList.remove('intro', 'closing');
     for (const el of [...copies, signoff]) {

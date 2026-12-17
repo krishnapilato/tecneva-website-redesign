@@ -1,0 +1,25 @@
+---
+// Long content opens in a side sheet instead of growing the scene, so every scene stays one viewport tall.
+// Native popover: opens, light-dismisses and closes on Esc without any script. data-lenis-prevent lets the wheel
+// scroll the sheet itself instead of the page behind it.
+import Icon from './Icon.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  close: string;
+}
+
+const { id, title, close } = Astro.props;
+---
+
+<button type="button" class="more" popovertarget={id}>{title}<span class="more-mark" aria-hidden="true">+</span></button>
+<div class="sheet" id={id} popover data-lenis-prevent role="dialog" aria-labelledby={`${id}-title`}>
+  <div class="sheet-head">
+    <h2 id={`${id}-title`}>{title}</h2>
+    <button type="button" class="sheet-close" popovertarget={id} popovertargetaction="hide" aria-label={close}>
+      <Icon name="close" size={20} />
+    </button>
+  </div>
+  <div class="sheet-body"><slot /></div>
+</div>

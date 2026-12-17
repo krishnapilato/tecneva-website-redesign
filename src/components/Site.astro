@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from './Icon.astro';
+import Icon, { type IconName } from './Icon.astro';
+import Sheet from './Sheet.astro';
 import { copy, contacts, positions, type Lang } from '../content/site';
 
 interface Props {
@@ -17,16 +18,8 @@ const stations = Object.entries(t.nav.stations);
 const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 const p = t.network.places;
-// Liquid glass lens: a displacement map that is neutral in the middle and pulls the backdrop inward near the rim,
-// so what passes behind a glass pill bends at its edges. Stretched to any pill size by the filter.
-const lensMap =
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><defs>" +
-      "<linearGradient id='x'><stop offset='0' stop-color='#f00'/><stop offset='.2' stop-color='#800000'/><stop offset='.8' stop-color='#800000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
-      "<linearGradient id='y' x2='0' y2='1'><stop offset='0' stop-color='#0f0'/><stop offset='.35' stop-color='#008000'/><stop offset='.65' stop-color='#008000'/><stop offset='1' stop-color='#000'/></linearGradient>" +
-      "</defs><rect width='100' height='100' fill='url(#x)'/><rect width='100' height='100' fill='url(#y)' style='mix-blend-mode:screen'/></svg>",
-  );
+// macOS-style tiles: one glyph per contact door.
+const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person', info: 'info' };
 ---
 
 <Base lang={lang} title={t.meta.title} description={t.meta.description}>
@@ -42,20 +35,17 @@ const lensMap =
     <li data-place="torino" data-anchor="left"><strong>{p.torino}</strong></li>
   </ul>
 
-  <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="glass-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feImage href={lensMap} preserveAspectRatio="none" result="map" />
-      <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-  </svg>
-
   <header class="bar">
-    <a class="bar-logo glass" href={home}>
+    <a class="bar-logo" href={home}>
       <img src={`${base}/brand/logo-tecneva.png`} width="255" height="50" alt="Tecneva, Software Development & Consulting" />
     </a>
     <div class="bar-actions">
-      <a class="bar-lang glass" href={otherHome} hreflang={other} lang={other} aria-label={t.nav.switchLabel}>{t.nav.switchShort}</a>
-      <a class="btn btn-accent glass glass-tint" href="#contatti"><Icon name="chat" size={16} />{t.nav.cta}</a>
+      <span class="lang">
+        {(['it', 'en'] as const).map((code) => code === lang
+          ? <span class="lang-item is-current" aria-current="page">{code.toUpperCase()}</span>
+          : <a class="lang-item" href={otherHome} hreflang={code} lang={code} aria-label={t.nav.switchLabel}>{code.toUpperCase()}</a>)}
+      </span>
+      <a class="btn btn-accent" href="#contatti"><Icon name="chat" size={16} />{t.nav.cta}</a>
     </div>
   </header>
 
@@ -105,12 +95,11 @@ const lensMap =
           <p class="eyebrow">{t.nav.stations.missione}</p>
           <h2>{t.mission.title}</h2>
           <p class="lead">{t.mission.lead}</p>
-          <details>
-            <summary>{t.mission.statement.title}</summary>
+          <Sheet id="scheda-missione" title={t.mission.statement.title} close={t.nav.close}>
             <ul>{t.mission.statement.items.map((item) => <li>{item}</li>)}</ul>
             <h3>{t.mission.enthusiasm.title}</h3>
             <p>{t.mission.enthusiasm.p}</p>
-          </details>
+          </Sheet>
         </div>
       </div>
     </section>
@@ -139,16 +128,14 @@ const lensMap =
           <h2>{t.products.title}</h2>
           <p class="lead">{t.products.lead}</p>
           <p class="links">
-            <a href={mail(contacts.sales, 'Isarflow')}>{t.products.links.sales}<Icon name="arrow" /></a>
+            <a class="btn btn-accent" href={mail(contacts.sales, 'Isarflow')}>{t.products.links.sales}<Icon name="arrow" /></a>
             <a href={contacts.brochure} target="_blank" rel="noopener">{t.products.links.brochure}<Icon name="external" /></a>
           </p>
-          <details>
-            <summary>{t.products.more}</summary>
+          <Sheet id="scheda-isarflow" title={t.products.more} close={t.nav.close}>
             <ul>{t.products.uses.map((u) => <li>{u}</li>)}</ul>
             <a href={contacts.isarflow} target="_blank" rel="noopener">{t.products.links.site} ↗</a>
-          </details>
-          <details>
-            <summary>{t.products.partnersTitle}</summary>
+          </Sheet>
+          <Sheet id="scheda-partner" title={t.products.partnersTitle} close={t.nav.close}>
             <p>{t.products.partnersLead}</p>
             {t.products.partners.map((partner) => (
               <div>
@@ -156,7 +143,7 @@ const lensMap =
                 <p>{partner.p}</p>
               </div>
             ))}
-          </details>
+          </Sheet>
         </div>
       </div>
     </section>
@@ -167,8 +154,7 @@ const lensMap =
           <p class="eyebrow">{t.nav.stations['lavora-con-noi']}</p>
           <h2>{t.careers.title}</h2>
           <p class="lead">{t.careers.lead}</p>
-          <details>
-            <summary>{t.careers.openTitle}</summary>
+          <Sheet id="scheda-posizioni" title={t.careers.openTitle} close={t.nav.close}>
             {positions.map((group) => (
               <div class="positions">
                 <h3>{group.place[lang]}</h3>
@@ -183,16 +169,15 @@ const lensMap =
               {t.careers.spontaneous}{' '}
               <a href={mail(contacts.jobs, t.careers.spontaneousSubject)}>{contacts.jobs}</a>
             </p>
-          </details>
-          <details>
-            <summary>{t.careers.careerTitle}</summary>
+          </Sheet>
+          <Sheet id="scheda-carriera" title={t.careers.careerTitle} close={t.nav.close}>
             <p>{t.careers.p1}</p>
             <p>{t.careers.p2}</p>
             <h3>{t.careers.reqTitle}</h3>
             <ul>{t.careers.reqs.map((r) => <li>{r}</li>)}</ul>
             {t.careers.career.map((para) => <p>{para}</p>)}
             <p>{t.careers.careerAsk} <a href={mail(contacts.jobs)}>{contacts.jobs}</a>.</p>
-          </details>
+          </Sheet>
         </div>
       </div>
     </section>
@@ -207,16 +192,19 @@ const lensMap =
               const address = contacts[door.key as 'sales' | 'jobs' | 'info'];
               return (
                 <li><a href={mail(address)}>
+                  <span class:list={['tile', { 'tile-orange': door.key === 'sales' }]}><Icon name={doorIcons[door.key]} /></span>
                   <span>{door.who}</span><strong>{address}</strong><Icon name="arrow" />
-                </a></li>
+                </a><button type="button" class="copy-mail" data-copy={address} data-done={t.contact.copied} aria-label={`${t.contact.copy} ${address}`}>
+                  <Icon name="copy" size={16} /><Icon name="done" size={16} /><span aria-live="polite">{t.contact.copy}</span>
+                </button></li>
               );
             })}
             <li><a href={`tel:${contacts.phoneHref}`}>
-              <span>{t.contact.phoneLabel}</span><strong>{contacts.phone}</strong><Icon name="phone" />
+              <span class="tile"><Icon name="phone" /></span>
+              <span>{t.contact.phoneLabel}</span><strong>{contacts.phone}</strong><Icon name="arrow" />
             </a></li>
           </ul>
-          <details>
-            <summary>{t.contact.details}</summary>
+          <Sheet id="scheda-sedi" title={t.contact.details} close={t.nav.close}>
             <div class="addresses">
               <div><h3>{t.contact.hqTitle}</h3>{t.contact.hq.map((line) => <p>{line}</p>)}</div>
               <div><h3>{t.contact.adminTitle}</h3>{t.contact.admin.map((line) => <p>{line}</p>)}</div>
@@ -226,7 +214,7 @@ const lensMap =
               {t.contact.legal.sdi} {contacts.sdi}. {t.contact.legal.pec} <a href={mail(contacts.pec)}>{contacts.pec}</a>.
               {t.contact.legal.fax} {contacts.fax}. <a href={contacts.linkedin} target="_blank" rel="noopener">LinkedIn</a>
             </p>
-          </details>
+          </Sheet>
         </div>
       </div>
     </section>
@@ -241,3 +229,26 @@ const lensMap =
     </div>
   </footer>
 </Base>
+
+<script>
+  // Copy an address in one click, since not everyone has a mail client set up. Works with or without motion.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.querySelector('span')!;
+    const idle = label.textContent;
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+      } catch {
+        return; // no clipboard access (insecure context or denied): the mailto link next to it still works
+      }
+      label.textContent = button.dataset.done!;
+      button.classList.add('is-done');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = idle;
+        button.classList.remove('is-done');
+      }, 1600);
+    });
+  });
+</script>
