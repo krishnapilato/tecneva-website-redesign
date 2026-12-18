@@ -13,13 +13,33 @@ interface Props {
 const { id, title, close } = Astro.props;
 ---
 
-<button type="button" class="more" popovertarget={id}>{title}<span class="more-mark" aria-hidden="true">+</span></button>
-<div class="sheet" id={id} popover data-lenis-prevent role="dialog" aria-labelledby={`${id}-title`}>
+<button type="button" class="more" popovertarget={id}>
+  {title}
+  <span class="more-mark" aria-hidden="true">
+    +
+  </span>
+</button>
+<div
+  class="sheet"
+  id={id}
+  popover
+  data-lenis-prevent
+  role="dialog"
+  aria-labelledby={`${id}-title`}
+>
   <div class="sheet-head">
     <h2 id={`${id}-title`}>{title}</h2>
-    <button type="button" class="sheet-close" popovertarget={id} popovertargetaction="hide" aria-label={close}>
+    <button
+      type="button"
+      class="sheet-close"
+      popovertarget={id}
+      popovertargetaction="hide"
+      aria-label={close}
+    >
       <Icon name="close" size={20} />
     </button>
   </div>
-  <div class="sheet-body"><slot /></div>
+  <div class="sheet-body">
+    <slot />
+  </div>
 </div>

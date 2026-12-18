@@ -1,0 +1,12 @@
+[
+  {
+    "name": "JavaScript",
+    "path": "dist/_astro/*.js",
+    "limit": "58 KB"
+  },
+  {
+    "name": "CSS",
+    "path": "dist/_astro/*.css",
+    "limit": "7.5 KB"
+  }
+]

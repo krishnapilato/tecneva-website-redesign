@@ -6,8 +6,11 @@ import { createWorld } from './world';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
-const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+const $ = <T extends Element = HTMLElement>(s: string) =>
+  document.querySelector<T>(s);
+const $$ = <T extends Element = HTMLElement>(s: string) => [
+  ...document.querySelectorAll<T>(s),
+];
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const band = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -32,22 +35,40 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     return;
   }
   const world = createWorld({
-    ctx, labels: $<HTMLElement>('[data-world="labels"]'), pointer: finePointer,
+    ctx,
+    labels: $<HTMLElement>('[data-world="labels"]'),
+    pointer: finePointer,
     logoSrc: $<HTMLImageElement>('.bar-logo img')?.src,
-    layers: services.length, signal: abort.signal,
+    layers: services.length,
+    signal: abort.signal,
   });
   // Lower lerp and a lighter wheel: each notch glides further and settles more softly between the scene dissolves.
-  const lenis = new Lenis({ anchors: true, lerp: 0.065, wheelMultiplier: 0.85 });
+  const lenis = new Lenis({
+    anchors: true,
+    lerp: 0.065,
+    wheelMultiplier: 0.85,
+  });
   // Lenis scrolls to in-page links but lets the browser write the hash too, and a hash in the URL skips the opening
   // on every reload. Keep the URL clean; the skip link keeps its default so it still moves focus.
-  addEventListener('click', (e) => {
-    if ((e.target as Element).closest?.('a[href^="#"]:not(.skip)')) e.preventDefault();
-  }, { signal: abort.signal });
+  addEventListener(
+    'click',
+    (e) => {
+      if ((e.target as Element).closest?.('a[href^="#"]:not(.skip)'))
+        e.preventDefault();
+    },
+    { signal: abort.signal },
+  );
   // While a sheet is open it scrolls itself (data-lenis-prevent); the scene behind it holds still.
-  $$('.sheet').forEach((sheet) => sheet.addEventListener('toggle', (e) => {
-    if ((e as ToggleEvent).newState === 'open') lenis.stop();
-    else lenis.start();
-  }, { signal: abort.signal }));
+  $$('.sheet').forEach((sheet) =>
+    sheet.addEventListener(
+      'toggle',
+      (e) => {
+        if ((e as ToggleEvent).newState === 'open') lenis.stop();
+        else lenis.start();
+      },
+      { signal: abort.signal },
+    ),
+  );
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
@@ -55,32 +76,51 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 
   const o = { logo: 0, mark: 0, tint: 1, dots: 1, hub: 1, lay: 1 };
   let opening: gsap.core.Timeline | undefined;
-  let scene = 0, service = 0, end = 0;
-  let stops: number[] = [], cross = 1, bottom = 1;
+  let scene = 0,
+    service = 0,
+    end = 0;
+  let stops: number[] = [],
+    cross = 1,
+    bottom = 1;
   let logoReady = false;
-  const serviceIndex = acts.findIndex(el => el.id === 'servizi');
-  world.ready.then(() => { logoReady = true; apply(); }, () => {});
+  const serviceIndex = acts.findIndex((el) => el.id === 'servizi');
+  world.ready.then(
+    () => {
+      logoReady = true;
+      apply();
+    },
+    () => {},
+  );
 
   function apply() {
     if (abort.signal.aborted) return;
     const close = logoReady ? end : 0;
-    const logo = Math.max(o.logo, band(close, .06, .72));
-    const mark = smooth(band(close, .68, .87));
+    const logo = Math.max(o.logo, band(close, 0.06, 0.72));
+    const mark = smooth(band(close, 0.68, 0.87));
     world.set({
-      ...o, scene, service, logo, mark: Math.max(mark, o.mark),
-      dots: o.dots * (1 - mark), tint: o.tint * (1 - smooth(band(close, .81, .97))),
+      ...o,
+      scene,
+      service,
+      logo,
+      mark: Math.max(mark, o.mark),
+      dots: o.dots * (1 - mark),
+      tint: o.tint * (1 - smooth(band(close, 0.81, 0.97))),
     });
-    grid.style.opacity = String(.35 * (1 - logo));
+    grid.style.opacity = String(0.35 * (1 - logo));
   }
 
   // Read geometry on refresh only. The CSS negative margin places each anchor at the end of its transition.
   function measure() {
-    stops = [...acts, finale].map(el => el.offsetTop);
+    stops = [...acts, finale].map((el) => el.offsetTop);
     cross = -parseFloat(getComputedStyle(acts[1]).scrollMarginTop);
     bottom = ScrollTrigger.maxScroll(window);
     if (import.meta.env.DEV) {
-      console.assert(cross > 0 && stops.every((y, i) => i < 2 || y - stops[i - 1] >= cross)
-        && bottom > stops.at(-1)! + cross, 'Each scene needs room to settle before the next transition');
+      console.assert(
+        cross > 0 &&
+          stops.every((y, i) => i < 2 || y - stops[i - 1] >= cross) &&
+          bottom > stops.at(-1)! + cross,
+        'Each scene needs room to settle before the next transition',
+      );
     }
     render();
   }
@@ -88,9 +128,10 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   function render() {
     const y = window.scrollY;
     scene = 0;
-    for (let i = 1; i < stops.length; i++) scene += smooth(band(y, stops[i], stops[i] + cross));
+    for (let i = 1; i < stops.length; i++)
+      scene += smooth(band(y, stops[i], stops[i] + cross));
     end = band(y, stops.at(-1)! + cross, bottom);
-    root.classList.toggle('closing', scene > acts.length - .2);
+    root.classList.toggle('closing', scene > acts.length - 0.2);
     const station = Math.min(acts.length - 1, Math.round(scene));
     rail.style.setProperty('--rail', String(clamp(scene / (acts.length - 1))));
     links.forEach((a, i) => {
@@ -101,20 +142,22 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       const d = i - scene;
       // Counter the outgoing stage's natural scroll so both texts dissolve in place.
       const offset = Math.max(0, Math.min(cross, y - stops[i + 1]));
-      const opacity = 1 - smooth(band(Math.abs(d), .04, .4));
+      const opacity = 1 - smooth(band(Math.abs(d), 0.04, 0.4));
       el.style.opacity = String(opacity);
       el.style.transform = `translateY(${offset + d * 60}px)`;
-      el.inert = opacity < .1;
+      el.inert = opacity < 0.1;
     });
 
-    service = band(y, stops[serviceIndex] + cross, stops[serviceIndex + 1]) * services.length;
+    service =
+      band(y, stops[serviceIndex] + cross, stops[serviceIndex + 1]) *
+      services.length;
     const active = Math.min(services.length - 1, Math.floor(service));
     services.forEach((row, i) => {
       row.classList.toggle('active', i === active);
       buttons[i].setAttribute('aria-pressed', String(i === active));
     });
-    signoff.style.opacity = String(smooth(band(end, .84, .98)));
-    signoff.inert = end < .87;
+    signoff.style.opacity = String(smooth(band(end, 0.84, 0.98)));
+    signoff.inert = end < 0.87;
     apply();
   }
   const buttons = services.map((row, i) => {
@@ -125,26 +168,60 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     button.onclick = () => {
       const start = stops[serviceIndex] + cross;
       const span = stops[serviceIndex + 1] - start;
-      lenis.scrollTo(start + span * (i + .5) / services.length);
+      lenis.scrollTo(start + (span * (i + 0.5)) / services.length);
     };
     return button;
   });
   measure();
-  ScrollTrigger.create({ start: 0, end: 'max', onRefresh: measure, onUpdate: render });
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onRefresh: measure,
+    onUpdate: render,
+  });
   const observer = new ResizeObserver(() => ScrollTrigger.refresh());
   observer.observe(document.querySelector('main')!);
 
   const reveal = () => {
     root.classList.remove('intro');
-    gsap.from('.hero-copy > *', { opacity: 0, y: 24, duration: 1, ease: 'power3.out', stagger: 0.1 });
+    gsap.from('.hero-copy > *', {
+      opacity: 0,
+      y: 24,
+      duration: 1,
+      ease: 'power3.out',
+      stagger: 0.1,
+    });
     // Explicit end values: these elements carry CSS opacity transitions, so a from() tween would read a mid-transition
     // value as its target and freeze there (the logo stuck at 1% opacity). clearProps hands control back to the CSS.
-    gsap.fromTo('.bar > *', { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, delay: 0.2, clearProps: 'opacity,transform' });
-    gsap.fromTo('.rail', { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out', delay: 0.4, clearProps: 'opacity' });
+    gsap.fromTo(
+      '.bar > *',
+      { opacity: 0, y: -8 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        stagger: 0.08,
+        delay: 0.2,
+        clearProps: 'opacity,transform',
+      },
+    );
+    gsap.fromTo(
+      '.rail',
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: 0.8,
+        ease: 'power2.out',
+        delay: 0.4,
+        clearProps: 'opacity',
+      },
+    );
   };
   // A section the visitor linked to (Base.astro took it out of the URL) is reached once the opening is over.
   const arrive = () => {
-    const target = root.dataset.target && document.getElementById(root.dataset.target);
+    const target =
+      root.dataset.target && document.getElementById(root.dataset.target);
     delete root.dataset.target;
     lenis.start();
     if (target) lenis.scrollTo(target);
@@ -155,21 +232,43 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     lenis.stop();
     Object.assign(o, { logo: 1, mark: 0, tint: 0, dots: 0, hub: 0, lay: 0 });
     apply();
-    const finish = () => { Object.assign(o, { logo: 0, mark: 0, tint: 1, dots: 1, hub: 1, lay: 1 }); apply(); reveal(); arrive(); };
-    world.ready.then(() => {
-      if (abort.signal.aborted) return;
-      const tl = opening = gsap.timeline({ onUpdate: apply, onComplete: arrive });
-      tl.to(o, { mark: 1, duration: 0.7, ease: 'power2.out' }, 0.15)
-        .to(o, { tint: 1, duration: 0.6, ease: 'power1.inOut' }, '+=0.35')
-        .to(o, { mark: 0, dots: 1, duration: 0.55, ease: 'power1.inOut' }, '+=0.05')
-        .to(o, { logo: 0, duration: 2, ease: 'power2.inOut' }, '-=0.15')
-        .to(o, { hub: 1, duration: 0.7, ease: 'power2.out' }, '-=0.35')
-        .to(o, { lay: 1, duration: 1.6, ease: 'power2.inOut' }, '-=0.45')
-        .add(reveal, '-=1.3');
-      // Anyone who tries to scroll or press a key is in a hurry: the opening plays out four times faster.
-      const hurry = () => tl.timeScale(4);
-      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(ev, hurry, { once: true, passive: true, signal: abort.signal });
-    }, () => { if (!abort.signal.aborted) finish(); });
+    const finish = () => {
+      Object.assign(o, { logo: 0, mark: 0, tint: 1, dots: 1, hub: 1, lay: 1 });
+      apply();
+      reveal();
+      arrive();
+    };
+    world.ready.then(
+      () => {
+        if (abort.signal.aborted) return;
+        const tl = (opening = gsap.timeline({
+          onUpdate: apply,
+          onComplete: arrive,
+        }));
+        tl.to(o, { mark: 1, duration: 0.7, ease: 'power2.out' }, 0.15)
+          .to(o, { tint: 1, duration: 0.6, ease: 'power1.inOut' }, '+=0.35')
+          .to(
+            o,
+            { mark: 0, dots: 1, duration: 0.55, ease: 'power1.inOut' },
+            '+=0.05',
+          )
+          .to(o, { logo: 0, duration: 2, ease: 'power2.inOut' }, '-=0.15')
+          .to(o, { hub: 1, duration: 0.7, ease: 'power2.out' }, '-=0.35')
+          .to(o, { lay: 1, duration: 1.6, ease: 'power2.inOut' }, '-=0.45')
+          .add(reveal, '-=1.3');
+        // Anyone who tries to scroll or press a key is in a hurry: the opening plays out four times faster.
+        const hurry = () => tl.timeScale(4);
+        for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+          addEventListener(ev, hurry, {
+            once: true,
+            passive: true,
+            signal: abort.signal,
+          });
+      },
+      () => {
+        if (!abort.signal.aborted) finish();
+      },
+    );
   } else {
     root.classList.remove('intro');
     apply();
@@ -189,8 +288,8 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       el.style.removeProperty('opacity');
       el.style.removeProperty('transform');
     }
-    buttons.forEach(button => button.replaceWith(button.textContent!));
-    services.forEach(row => row.classList.remove('active'));
-    links.forEach(a => a.removeAttribute('aria-current'));
+    buttons.forEach((button) => button.replaceWith(button.textContent!));
+    services.forEach((row) => row.classList.remove('active'));
+    links.forEach((a) => a.removeAttribute('aria-current'));
   };
 });

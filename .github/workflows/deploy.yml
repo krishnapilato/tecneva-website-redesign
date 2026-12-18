@@ -31,6 +31,8 @@ jobs:
         env:
           PAGES_SITE: https://krishnapilato.github.io
           PAGES_BASE: /tecneva-website-redesign
+      - name: Lighthouse quality gate
+        run: npm run lighthouse
 
   deploy:
     needs: build

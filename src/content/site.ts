@@ -19,8 +19,22 @@ export const contacts = {
 
 // Open positions as published on the original site (kept at the client's request).
 export const positions = [
-  { place: { it: 'Milano', en: 'Milan' }, code: 'MI', roles: ['Java Junior Developer', 'Java/J2EE Developer', 'SW Embedded C Developer', 'Senior Tester TLC', 'Network Administrator'] },
-  { place: { it: 'Milano o Torino', en: 'Milan or Turin' }, code: 'TO', roles: ['C Embedded Developer', '.Net/C# Developer'] },
+  {
+    place: { it: 'Milano', en: 'Milan' },
+    code: 'MI',
+    roles: [
+      'Java Junior Developer',
+      'Java/J2EE Developer',
+      'SW Embedded C Developer',
+      'Senior Tester TLC',
+      'Network Administrator',
+    ],
+  },
+  {
+    place: { it: 'Milano o Torino', en: 'Milan or Turin' },
+    code: 'TO',
+    roles: ['C Embedded Developer', '.Net/C# Developer'],
+  },
 ];
 
 const it = {
@@ -77,12 +91,30 @@ const it = {
     title: 'Come lavoriamo',
     lead: 'Possiamo affiancare il tuo team o seguire tutto il progetto, dai requisiti alla manutenzione.',
     items: [
-      { title: 'Consulenza Time & Material', text: 'Affianchiamo i team nella gestione dei progetti, nello sviluppo software e firmware, nei test e nell’amministrazione di reti, sistemi e database.' },
-      { title: 'Soluzioni chiavi in mano', text: 'Per banche, operatori di telecomunicazioni e grandi aziende curiamo sviluppo, test, certificazione, rilascio e manutenzione.' },
-      { title: 'Java/J2EE, .Net, Embedded', text: 'Applicazioni su piattaforme Java/J2EE, .Net ed Embedded (Linux, custom).' },
-      { title: 'SAP', text: 'Una Business Unit dal 2008 sui moduli PM, PS e MM, con sviluppi ABAP e integrazione con sistemi esterni.' },
-      { title: 'CMS e DMS', text: 'Soluzioni basate su Alfresco, SharePoint e Q-DM.' },
-      { title: 'Monitoraggio di rete', text: 'Per capire dove si concentra il traffico e pianificare gli interventi, analizziamo i dati NetFlow con Isarflow.' },
+      {
+        title: 'Consulenza Time & Material',
+        text: 'Affianchiamo i team nella gestione dei progetti, nello sviluppo software e firmware, nei test e nell’amministrazione di reti, sistemi e database.',
+      },
+      {
+        title: 'Soluzioni chiavi in mano',
+        text: 'Per banche, operatori di telecomunicazioni e grandi aziende curiamo sviluppo, test, certificazione, rilascio e manutenzione.',
+      },
+      {
+        title: 'Java/J2EE, .Net, Embedded',
+        text: 'Applicazioni su piattaforme Java/J2EE, .Net ed Embedded (Linux, custom).',
+      },
+      {
+        title: 'SAP',
+        text: 'Una Business Unit dal 2008 sui moduli PM, PS e MM, con sviluppi ABAP e integrazione con sistemi esterni.',
+      },
+      {
+        title: 'CMS e DMS',
+        text: 'Soluzioni basate su Alfresco, SharePoint e Q-DM.',
+      },
+      {
+        title: 'Monitoraggio di rete',
+        text: 'Per capire dove si concentra il traffico e pianificare gli interventi, analizziamo i dati NetFlow con Isarflow.',
+      },
     ],
   },
   network: {
@@ -103,7 +135,11 @@ const it = {
       'Controllo attivo della sicurezza della rete',
       "Attribuzione automatica dei costi dell'uso della rete ai differenti gruppi di utenti",
     ],
-    links: { sales: 'Informazioni commerciali', brochure: 'Brochure del prodotto (PDF)', site: 'Sito di Isarflow' },
+    links: {
+      sales: 'Informazioni commerciali',
+      brochure: 'Brochure del prodotto (PDF)',
+      site: 'Sito di Isarflow',
+    },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
       'Quando un progetto chiede competenze che non abbiamo, lo diciamo e coinvolgiamo i nostri partner: prodotti software di qualità e consulenti esperti nelle loro specialità, con esperienza, professionalità e passione.',
@@ -143,7 +179,8 @@ const it = {
       'Questi percorsi sono affiancati da review periodiche semestrali (ed annuali per posizione e stipendio), che permettono ai nostri dipendenti di sapere chiaramente in ogni momento cosa la società si aspetta da loro per raggiungere il loro prossimo traguardo, ed essere costantemente aiutati e guidati nella loro crescita professionale.',
       'Nelle review si concordano gli obiettivi di soddisfazione del cliente, di crescita tecnica e di qualità ed efficienza del lavoro svolto, si stabiliscono i corsi formativi e le tecnologie da imparare o da approfondire, e viene dato un feedback chiaro sul raggiungimento o meno degli obiettivi passati, concordando un piano per migliorare gli eventuali punti deboli.',
     ],
-    careerAsk: 'Chiedi informazioni dettagliate sui percorsi di carriera scrivendo a',
+    careerAsk:
+      'Chiedi informazioni dettagliate sui percorsi di carriera scrivendo a',
   },
   contact: {
     title: 'Parliamone',
@@ -161,7 +198,13 @@ const it = {
     adminTitle: 'Sede amministrativa',
     admin: ['Via dei Mille 5/b', '28070 Garbagna Novarese (NO)'],
     company: 'TECNEVA S.r.l.',
-    legal: { vat: 'P.IVA/C.F.', sdi: 'Codice destinatario', rea: 'REA', pec: 'PEC', fax: 'Fax' },
+    legal: {
+      vat: 'P.IVA/C.F.',
+      sdi: 'Codice destinatario',
+      rea: 'REA',
+      pec: 'PEC',
+      fax: 'Fax',
+    },
   },
 };
 
@@ -221,12 +264,30 @@ const en: Copy = {
     title: 'How we work',
     lead: 'We can join your team or take on the whole project, from requirements to maintenance.',
     items: [
-      { title: 'Time & Material consulting', text: 'We support teams with project management, software and firmware development, testing, and network, system and database administration.' },
-      { title: 'Turnkey solutions', text: 'We handle development, testing, certification, deployment and maintenance for banks, telecom operators and large businesses.' },
-      { title: 'Java/J2EE, .Net, Embedded', text: 'Applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.' },
-      { title: 'SAP', text: 'A Business Unit since 2008 on the PM, PS and MM modules, with ABAP development and integration with external systems.' },
-      { title: 'CMS and DMS', text: 'Solutions based on Alfresco, SharePoint and Q-DM.' },
-      { title: 'Network monitoring', text: 'We use Isarflow to analyse NetFlow data, see where traffic builds up and plan network changes.' },
+      {
+        title: 'Time & Material consulting',
+        text: 'We support teams with project management, software and firmware development, testing, and network, system and database administration.',
+      },
+      {
+        title: 'Turnkey solutions',
+        text: 'We handle development, testing, certification, deployment and maintenance for banks, telecom operators and large businesses.',
+      },
+      {
+        title: 'Java/J2EE, .Net, Embedded',
+        text: 'Applications on Java/J2EE, .Net and Embedded (Linux, custom) platforms.',
+      },
+      {
+        title: 'SAP',
+        text: 'A Business Unit since 2008 on the PM, PS and MM modules, with ABAP development and integration with external systems.',
+      },
+      {
+        title: 'CMS and DMS',
+        text: 'Solutions based on Alfresco, SharePoint and Q-DM.',
+      },
+      {
+        title: 'Network monitoring',
+        text: 'We use Isarflow to analyse NetFlow data, see where traffic builds up and plan network changes.',
+      },
     ],
   },
   network: {
@@ -247,7 +308,11 @@ const en: Copy = {
       'Active network security control',
       'Automatic allocation of network usage costs to different user groups',
     ],
-    links: { sales: 'Sales enquiries', brochure: 'Product brochure (PDF, Italian)', site: 'Isarflow website' },
+    links: {
+      sales: 'Sales enquiries',
+      brochure: 'Product brochure (PDF, Italian)',
+      site: 'Isarflow website',
+    },
     partnersTitle: 'Tecneva & Partners',
     partnersLead:
       'When a project needs skills we do not have, we say so and bring in our partners: quality software products and consultants who are experts in their fields, with experience, professionalism and passion.',
@@ -279,7 +344,7 @@ const en: Copy = {
     openTitle: 'Open positions',
     apply: 'Apply',
     spontaneous:
-      "If you think you have what it takes to join our team and there are no open positions that fit your profile, send us your CV anyway, with this in the email subject: developer or tester, Java, .Net or Embedded environment, years of experience, preferred workplace. Example: Java/J2EE Developer (3 years) - Milan.",
+      'If you think you have what it takes to join our team and there are no open positions that fit your profile, send us your CV anyway, with this in the email subject: developer or tester, Java, .Net or Embedded environment, years of experience, preferred workplace. Example: Java/J2EE Developer (3 years) - Milan.',
     spontaneousSubject: 'Open application',
     careerTitle: 'How you grow at Tecneva',
     career: [
@@ -305,7 +370,13 @@ const en: Copy = {
     adminTitle: 'Administrative office',
     admin: ['Via dei Mille 5/b', '28070 Garbagna Novarese (NO), Italy'],
     company: 'TECNEVA S.r.l.',
-    legal: { vat: 'VAT/Tax ID', sdi: 'SDI code', rea: 'REA', pec: 'Certified email (PEC)', fax: 'Fax' },
+    legal: {
+      vat: 'VAT/Tax ID',
+      sdi: 'SDI code',
+      rea: 'REA',
+      pec: 'Certified email (PEC)',
+      fax: 'Fax',
+    },
   },
 };
 

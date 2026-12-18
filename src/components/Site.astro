@@ -19,50 +19,84 @@ const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 const p = t.network.places;
 // Flat icon tiles: one glyph per contact door.
-const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person', info: 'info' };
+const doorIcons: Record<string, IconName> = {
+  sales: 'briefcase',
+  jobs: 'person',
+  info: 'info',
+};
 ---
 
 <Base lang={lang} title={t.meta.title} description={t.meta.description}>
-  <a class="skip" href="#main">{t.nav.skip}</a>
+  <a class="skip" href="#main">
+    {t.nav.skip}
+  </a>
 
   <div class="world" aria-hidden="true">
     <div class="world-grid"></div>
     <canvas data-world="back"></canvas>
   </div>
   <ul class="world-labels" data-world="labels" aria-hidden="true">
-    <li data-place="novara" data-anchor="top"><strong>{p.novara}</strong></li>
-    <li data-place="milano" data-anchor="right"><strong>{p.milano}</strong></li>
-    <li data-place="torino" data-anchor="left"><strong>{p.torino}</strong></li>
+    <li data-place="novara" data-anchor="top">
+      <strong>{p.novara}</strong>
+    </li>
+    <li data-place="milano" data-anchor="right">
+      <strong>{p.milano}</strong>
+    </li>
+    <li data-place="torino" data-anchor="left">
+      <strong>{p.torino}</strong>
+    </li>
   </ul>
 
   <header class="bar">
     <a class="bar-logo" href={home}>
-      <img src={`${base}/brand/logo-tecneva.png`} width="255" height="50" alt="Tecneva, Software Development & Consulting" />
+      <img
+        src={`${base}/brand/logo-tecneva.png`}
+        width="255"
+        height="50"
+        alt="Tecneva, Software Development & Consulting"
+      />
     </a>
     <div class="bar-actions">
       <span class="lang">
-        {(['it', 'en'] as const).map((code) => code === lang
-          ? <span class="lang-item is-current" aria-current="page">{code.toUpperCase()}</span>
-          : <a class="lang-item" href={otherHome} hreflang={code} lang={code} aria-label={t.nav.switchLabel}>{code.toUpperCase()}</a>)}
+        {(['it', 'en'] as const).map((code) =>
+          code === lang ? (
+            <span class="lang-item is-current" aria-current="page">
+              {code.toUpperCase()}
+            </span>
+          ) : (
+            <a
+              class="lang-item"
+              href={otherHome}
+              hreflang={code}
+              lang={code}
+              aria-label={t.nav.switchLabel}
+            >
+              {code.toUpperCase()}
+            </a>
+          ),
+        )}
       </span>
-      <a class="btn btn-accent" href="#contatti"><Icon name="chat" size={16} />{t.nav.cta}</a>
+      <a class="btn btn-accent" href="#contatti">
+        <Icon name="chat" size={16} />
+        {t.nav.cta}
+      </a>
     </div>
   </header>
 
   <nav class="rail" aria-label={t.nav.railLabel}>
     <div class="rail-track">
-      <span class="rail-line" aria-hidden="true"><span class="rail-fill"></span></span>
+      <span class="rail-line" aria-hidden="true">
+        <span class="rail-fill"></span>
+      </span>
       <ol>
-        {
-          stations.map(([id, label]) => (
-            <li>
-              <a href={`#${id}`} data-rail={id}>
-                <span class="rail-dot" aria-hidden="true" />
-                <span class="rail-label">{label}</span>
-              </a>
-            </li>
-          ))
-        }
+        {stations.map(([id, label]) => (
+          <li>
+            <a href={`#${id}`} data-rail={id}>
+              <span class="rail-dot" aria-hidden="true" />
+              <span class="rail-label">{label}</span>
+            </a>
+          </li>
+        ))}
       </ol>
     </div>
   </nav>
@@ -82,7 +116,9 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
       <div class="stage">
         <div class="copy">
           <p class="eyebrow">{t.nav.stations['chi-siamo']}</p>
-          <h2>{t.about.title} <em>2007</em></h2>
+          <h2>
+            {t.about.title} <em>2007</em>
+          </h2>
           <p class="lead">{t.about.p1}</p>
           <p class="lead">{t.about.p2}</p>
         </div>
@@ -95,8 +131,16 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
           <p class="eyebrow">{t.nav.stations.missione}</p>
           <h2>{t.mission.title}</h2>
           <p class="lead">{t.mission.lead}</p>
-          <Sheet id="scheda-missione" title={t.mission.statement.title} close={t.nav.close}>
-            <ul>{t.mission.statement.items.map((item) => <li>{item}</li>)}</ul>
+          <Sheet
+            id="scheda-missione"
+            title={t.mission.statement.title}
+            close={t.nav.close}
+          >
+            <ul>
+              {t.mission.statement.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
             <h3>{t.mission.enthusiasm.title}</h3>
             <p>{t.mission.enthusiasm.p}</p>
           </Sheet>
@@ -109,7 +153,10 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
         <div class="copy">
           <h2 class="eyebrow">{t.services.title}</h2>
           <p class="lead">{t.services.lead}</p>
-          <ol class="service-list" style={`--description: ${t.services.items.length + 1}`}>
+          <ol
+            class="service-list"
+            style={`--description: ${t.services.items.length + 1}`}
+          >
             {t.services.items.map((item) => (
               <li data-service>
                 <h3>{item.title}</h3>
@@ -128,18 +175,44 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
           <h2>{t.products.title}</h2>
           <p class="lead">{t.products.lead}</p>
           <p class="links">
-            <a class="btn btn-accent" href={mail(contacts.sales, 'Isarflow')}>{t.products.links.sales}<Icon name="arrow" /></a>
-            <a href={contacts.brochure} target="_blank" rel="noopener">{t.products.links.brochure}<Icon name="external" /></a>
+            <a class="btn btn-accent" href={mail(contacts.sales, 'Isarflow')}>
+              {t.products.links.sales}
+              <Icon name="arrow" />
+            </a>
+            <a href={contacts.brochure} target="_blank" rel="noopener">
+              {t.products.links.brochure}
+              <Icon name="external" />
+            </a>
           </p>
-          <Sheet id="scheda-isarflow" title={t.products.more} close={t.nav.close}>
-            <ul>{t.products.uses.map((u) => <li>{u}</li>)}</ul>
-            <a href={contacts.isarflow} target="_blank" rel="noopener">{t.products.links.site}<Icon name="external" /></a>
+          <Sheet
+            id="scheda-isarflow"
+            title={t.products.more}
+            close={t.nav.close}
+          >
+            <ul>
+              {t.products.uses.map((u) => (
+                <li>{u}</li>
+              ))}
+            </ul>
+            <a href={contacts.isarflow} target="_blank" rel="noopener">
+              {t.products.links.site}
+              <Icon name="external" />
+            </a>
           </Sheet>
-          <Sheet id="scheda-partner" title={t.products.partnersTitle} close={t.nav.close}>
+          <Sheet
+            id="scheda-partner"
+            title={t.products.partnersTitle}
+            close={t.nav.close}
+          >
             <p>{t.products.partnersLead}</p>
             {t.products.partners.map((partner) => (
               <div>
-                <h3><a href={partner.url} target="_blank" rel="noopener">{partner.name}<Icon name="external" /></a></h3>
+                <h3>
+                  <a href={partner.url} target="_blank" rel="noopener">
+                    {partner.name}
+                    <Icon name="external" />
+                  </a>
+                </h3>
                 <p>{partner.p}</p>
               </div>
             ))}
@@ -154,29 +227,52 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
           <p class="eyebrow">{t.nav.stations['lavora-con-noi']}</p>
           <h2>{t.careers.title}</h2>
           <p class="lead">{t.careers.lead}</p>
-          <Sheet id="scheda-posizioni" title={t.careers.openTitle} close={t.nav.close}>
+          <Sheet
+            id="scheda-posizioni"
+            title={t.careers.openTitle}
+            close={t.nav.close}
+          >
             {positions.map((group) => (
               <div class="positions">
                 <h3>{group.place[lang]}</h3>
                 {group.roles.map((role) => (
                   <a href={mail(contacts.jobs, `${role} [${group.code}]`)}>
-                    {role}<span>{t.careers.apply}<Icon name="arrow" size={16} /></span>
+                    {role}
+                    <span>
+                      {t.careers.apply}
+                      <Icon name="arrow" size={16} />
+                    </span>
                   </a>
                 ))}
               </div>
             ))}
             <p>
               {t.careers.spontaneous}{' '}
-              <a href={mail(contacts.jobs, t.careers.spontaneousSubject)}>{contacts.jobs}</a>
+              <a href={mail(contacts.jobs, t.careers.spontaneousSubject)}>
+                {contacts.jobs}
+              </a>
             </p>
           </Sheet>
-          <Sheet id="scheda-carriera" title={t.careers.careerTitle} close={t.nav.close}>
+          <Sheet
+            id="scheda-carriera"
+            title={t.careers.careerTitle}
+            close={t.nav.close}
+          >
             <p>{t.careers.p1}</p>
             <p>{t.careers.p2}</p>
             <h3>{t.careers.reqTitle}</h3>
-            <ul>{t.careers.reqs.map((r) => <li>{r}</li>)}</ul>
-            {t.careers.career.map((para) => <p>{para}</p>)}
-            <p>{t.careers.careerAsk} <a href={mail(contacts.jobs)}>{contacts.jobs}</a>.</p>
+            <ul>
+              {t.careers.reqs.map((r) => (
+                <li>{r}</li>
+              ))}
+            </ul>
+            {t.careers.career.map((para) => (
+              <p>{para}</p>
+            ))}
+            <p>
+              {t.careers.careerAsk}{' '}
+              <a href={mail(contacts.jobs)}>{contacts.jobs}</a>.
+            </p>
           </Sheet>
         </div>
       </div>
@@ -185,34 +281,77 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
     <section id="contatti" class="act contact" data-station>
       <div class="stage">
         <div class="copy">
-          <p class="eyebrow">{p.novara} · {t.nav.stations.contatti}</p>
+          <p class="eyebrow">
+            {p.novara} · {t.nav.stations.contatti}
+          </p>
           <h2>{t.contact.title}</h2>
           <ul class="doors">
             {t.contact.doors.map((door) => {
               const address = contacts[door.key as 'sales' | 'jobs' | 'info'];
               return (
-                <li><a href={mail(address)}>
-                  <span class:list={['tile', { 'tile-orange': door.key === 'sales' }]}><Icon name={doorIcons[door.key]} /></span>
-                  <span>{door.who}</span><strong>{address}</strong><Icon name="arrow" />
-                </a><button type="button" class="copy-mail" data-copy={address} data-done={t.contact.copied} aria-label={`${t.contact.copy} ${address}`}>
-                  <Icon name="copy" size={16} /><Icon name="done" size={16} /><span aria-live="polite">{t.contact.copy}</span>
-                </button></li>
+                <li>
+                  <a href={mail(address)}>
+                    <span
+                      class:list={[
+                        'tile',
+                        { 'tile-orange': door.key === 'sales' },
+                      ]}
+                    >
+                      <Icon name={doorIcons[door.key]} />
+                    </span>
+                    <span>{door.who}</span>
+                    <strong>{address}</strong>
+                    <Icon name="arrow" />
+                  </a>
+                  <button
+                    type="button"
+                    class="copy-mail"
+                    data-copy={address}
+                    data-done={t.contact.copied}
+                    aria-label={`${t.contact.copy} ${address}`}
+                  >
+                    <Icon name="copy" size={16} />
+                    <Icon name="done" size={16} />
+                    <span aria-live="polite">{t.contact.copy}</span>
+                  </button>
+                </li>
               );
             })}
-            <li><a href={`tel:${contacts.phoneHref}`}>
-              <span class="tile"><Icon name="phone" /></span>
-              <span>{t.contact.phoneLabel}</span><strong>{contacts.phone}</strong><Icon name="arrow" />
-            </a></li>
+            <li>
+              <a href={`tel:${contacts.phoneHref}`}>
+                <span class="tile">
+                  <Icon name="phone" />
+                </span>
+                <span>{t.contact.phoneLabel}</span>
+                <strong>{contacts.phone}</strong>
+                <Icon name="arrow" />
+              </a>
+            </li>
           </ul>
           <Sheet id="scheda-sedi" title={t.contact.details} close={t.nav.close}>
             <div class="addresses">
-              <div><h3>{t.contact.hqTitle}</h3>{t.contact.hq.map((line) => <p>{line}</p>)}</div>
-              <div><h3>{t.contact.adminTitle}</h3>{t.contact.admin.map((line) => <p>{line}</p>)}</div>
+              <div>
+                <h3>{t.contact.hqTitle}</h3>
+                {t.contact.hq.map((line) => (
+                  <p>{line}</p>
+                ))}
+              </div>
+              <div>
+                <h3>{t.contact.adminTitle}</h3>
+                {t.contact.admin.map((line) => (
+                  <p>{line}</p>
+                ))}
+              </div>
             </div>
             <p class="legal">
-              {t.contact.company}. {t.contact.legal.vat} {contacts.vat}. {t.contact.legal.rea} {contacts.rea}.
-              {t.contact.legal.sdi} {contacts.sdi}. {t.contact.legal.pec} <a href={mail(contacts.pec)}>{contacts.pec}</a>.
-              {t.contact.legal.fax} {contacts.fax}. <a href={contacts.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              {t.contact.company}. {t.contact.legal.vat} {contacts.vat}.{' '}
+              {t.contact.legal.rea} {contacts.rea}.{t.contact.legal.sdi}{' '}
+              {contacts.sdi}. {t.contact.legal.pec}{' '}
+              <a href={mail(contacts.pec)}>{contacts.pec}</a>.
+              {t.contact.legal.fax} {contacts.fax}.{' '}
+              <a href={contacts.linkedin} target="_blank" rel="noopener">
+                LinkedIn
+              </a>
             </p>
           </Sheet>
         </div>
@@ -224,7 +363,10 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
     <div class="stage">
       <div class="signoff">
         <a href={mail(contacts.info)}>{contacts.info}</a>
-        <a href="#benvenuto">{t.nav.back}<Icon name="arrow" /></a>
+        <a href="#benvenuto">
+          {t.nav.back}
+          <Icon name="arrow" />
+        </a>
       </div>
     </div>
   </footer>
@@ -232,23 +374,25 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
 
 <script>
   // Copy an address in one click, since not everyone has a mail client set up. Works with or without motion.
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
-    const label = button.querySelector('span')!;
-    const idle = label.textContent;
-    let timer = 0;
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy!);
-      } catch {
-        return; // no clipboard access (insecure context or denied): the mailto link next to it still works
-      }
-      label.textContent = button.dataset.done!;
-      button.classList.add('is-done');
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        label.textContent = idle;
-        button.classList.remove('is-done');
-      }, 1600);
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-copy]')
+    .forEach((button) => {
+      const label = button.querySelector('span')!;
+      const idle = label.textContent;
+      let timer = 0;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy!);
+        } catch {
+          return; // no clipboard access (insecure context or denied): the mailto link next to it still works
+        }
+        label.textContent = button.dataset.done!;
+        button.classList.add('is-done');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          label.textContent = idle;
+          button.classList.remove('is-done');
+        }, 1600);
+      });
     });
-  });
 </script>

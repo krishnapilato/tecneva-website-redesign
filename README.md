@@ -43,9 +43,13 @@ Serve **Node 22.23.4 o più recente** (consigliato Node 24).
 ```sh
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # sito statico in dist/
+npm run check     # tipi stretti, Knip, ESLint e formattazione
+npm run build     # controlli, sito statico e budget bundle
+npm run lighthouse # Lighthouse: tutti i punteggi sopra 90
 npm run preview   # anteprima della build
 ```
+
+La build blocca gli unused e ogni warning; i budget compressi Brotli sono 58 KB per JavaScript e 7,5 KB per CSS. Lighthouse verifica entrambe le lingue con soglia 91/100 per performance, accessibilità, best practice e SEO. In VS Code è raccomandata anche l'estensione SonarLint.
 
 ## Cambiare i testi
 
@@ -59,18 +63,17 @@ Per aggiungere o togliere una posizione basta modificare l'elenco `positions`. P
 
 ## Dove sta cosa
 
-| Cosa | Dove |
-|---|---|
-| Testi, contatti, posizioni | `src/content/site.ts` |
-| La pagina | `src/components/Site.astro` |
-| Pannelli laterali | `src/components/Sheet.astro` |
-| Icone | `src/components/Icon.astro` |
-| `<head>`, SEO, dati strutturati | `src/layouts/Base.astro` |
-| Stili e colori | `src/styles/global.css` |
-| Scroll, scene, apertura | `src/scripts/motion.ts` |
+| Cosa                             | Dove                                           |
+| -------------------------------- | ---------------------------------------------- |
+| Testi, contatti, posizioni       | `src/content/site.ts`                          |
+| La pagina                        | `src/components/Site.astro`                    |
+| Pannelli laterali                | `src/components/Sheet.astro`                   |
+| Icone                            | `src/components/Icon.astro`                    |
+| `<head>`, SEO, dati strutturati  | `src/layouts/Base.astro`                       |
+| Stili e colori                   | `src/styles/global.css`                        |
+| Scroll, scene, apertura          | `src/scripts/motion.ts`                        |
 | La mappa e le animazioni a punti | `src/scripts/world.ts`, `src/scripts/italy.ts` |
-| Logo e favicon | `public/brand/`, `public/favicon*` |
-| Brief creativi del racconto a scorrimento | `scrollcraft/` |
+| Logo e favicon                   | `public/brand/`, `public/favicon*`             |
 
 Stack: [Astro](https://astro.build) 7 con output statico, [Tailwind CSS](https://tailwindcss.com) 4, [GSAP](https://gsap.com) 3 e [Lenis](https://lenis.darkroom.engineering) per lo scroll, font IBM Plex Sans ospitato sul sito. Niente framework JavaScript lato client.
 
@@ -90,12 +93,6 @@ Su GitHub Pages il sito vive sotto `/tecneva-website-redesign/`, per questo i li
 - **Misure.** Lighthouse e controllo di accessibilità sulla beta non sono ancora stati fatti, e manca la prova su iPhone e Android reali.
 - **Conferme dal cliente:** la frase sul ritorno dell'investimento di Isarflow (viene dal vecchio sito e non è verificabile), le posizioni aperte ancora valide, i testi inglesi, le foto dei soci.
 - **Statistiche:** quale strumento usare. Il vecchio Google Analytics non raccoglie più dati dal 2023.
-
-## Decisioni
-
-Le scelte che hanno dato forma al sito, con il perché e cosa comportano, sono in [`DECISIONS.md`](DECISIONS.md). Prima di cambiare qualcosa di grosso conviene leggerle.
-
-La proposta di progetto iniziale (analisi del vecchio sito, obiettivi, fasi e budget) è nello storico: `git show 5d56d91:README.md`.
 
 ## Chi ci lavora
 
