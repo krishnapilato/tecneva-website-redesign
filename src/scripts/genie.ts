@@ -12,13 +12,10 @@ export function genie(sheet: HTMLDialogElement, row: HTMLButtonElement) {
   const content = sheet.querySelector<HTMLElement>('.sheet-content')!;
 
   function draw(t: number) {
-    // The edge with more room to travel leaves slightly ahead of the other.
-    const lead = smooth(0, 0.95, t);
-    const tail = smooth(0.05, 1, t);
-    const [a, b] = top + bottom >= height ? [lead, tail] : [tail, lead];
-    const y1 = top * (1 - a);
-    const y2 = bottom + (height - bottom) * b;
-    surface.style.clipPath = `polygon(${left * (1 - a)}px ${y1}px, ${right + (width - right) * a}px ${y1}px, ${right + (width - right) * b}px ${y2}px, ${left * (1 - b)}px ${y2}px)`;
+    const gap = 1 - smooth(0, 1, t);
+    // Square on the row and at full screen, softly rounded in between.
+    const radius = 28 * Math.sin(Math.PI * t);
+    surface.style.clipPath = `inset(${top * gap}px ${(width - right) * gap}px ${(height - bottom) * gap}px ${left * gap}px round ${radius}px)`;
     surface.style.opacity = String(smooth(0, 0.18, t));
     content.style.opacity = String(smooth(0.3, 0.75, t));
     sheet.style.setProperty('--shade', String(smooth(0.04, 0.5, t)));
