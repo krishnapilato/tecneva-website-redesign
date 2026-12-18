@@ -61,7 +61,6 @@ const { id, title, close } = Astro.props;
     row.addEventListener('click', (event) => {
       event.preventDefault();
       sheet.showModal();
-      // The scroller stops being focusable while the window folds.
       close.focus({ preventScroll: true });
       surface.scrollTop = 0;
       if (reduced.matches) return;
