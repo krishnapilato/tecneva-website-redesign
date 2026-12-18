@@ -18,18 +18,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Install, build and upload
         uses: withastro/action@v6
         with:
-          node-version: 24
+          node-version: 26
         # The site is served at https://<owner>.github.io/<repo>/.
         # On a custom domain (public/CNAME, e.g. www.tecneva.it) remove these two lines.
         env:
-          PAGES_SITE: https://${{ github.repository_owner }}.github.io
-          PAGES_BASE: /${{ github.event.repository.name }}
+          PAGES_SITE: https://krishnapilato.github.io
+          PAGES_BASE: /tecneva-website-redesign
 
   deploy:
     needs: build
