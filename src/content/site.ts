@@ -65,7 +65,7 @@ const it = {
   hero: {
     title: 'Ogni progetto trova le sue persone',
     second: 'Ogni persona, il suo progetto',
-    meta: 'Software Development & Consulting · Novara, dal 2007',
+    meta: 'Consulenza informatica e sviluppo software a Novara, dal 2007',
   },
   about: {
     title: 'Novara,',
@@ -133,21 +133,21 @@ const it = {
       'Pianificazione di rete',
       'Verifica della qualità della rete (ritardi, perdite di pacchetti, ecc.)',
       'Controllo attivo della sicurezza della rete',
-      "Attribuzione automatica dei costi dell'uso della rete ai differenti gruppi di utenti",
+      'Attribuzione automatica dei costi dell’uso della rete ai differenti gruppi di utenti',
     ],
     links: {
       sales: 'Informazioni commerciali',
       brochure: 'Brochure del prodotto (PDF)',
       site: 'Sito di Isarflow',
     },
-    partnersTitle: 'Tecneva & Partners',
+    partnersTitle: 'I nostri partner',
     partnersLead:
       'Quando un progetto chiede competenze che non abbiamo, lo diciamo e coinvolgiamo i nostri partner: prodotti software di qualità e consulenti esperti nelle loro specialità, con esperienza, professionalità e passione.',
     partners: [
       {
         name: 'IsarNet',
         url: 'https://www.isarnet.de/',
-        p: "Società specializzata nella fornitura di prodotti per il monitoring e l'analisi di network per Enterprise & Telco. IsarNet si avvale di uno staff tecnico di altissimo livello che comprende oltre 30 specialisti CCIE e 3 CCDE, di cui uno a livello mondiale.",
+        p: 'Società specializzata nella fornitura di prodotti per il monitoring e l’analisi di network per Enterprise & Telco. IsarNet si avvale di uno staff tecnico di altissimo livello che comprende oltre 30 specialisti CCIE e 3 CCDE, di cui uno a livello mondiale.',
       },
       {
         name: 'Ectera Sistemi',
@@ -171,7 +171,7 @@ const it = {
     openTitle: 'Posizioni aperte',
     apply: 'Candidati',
     spontaneous:
-      "Se pensi di avere le caratteristiche per far parte del nostro team e non ci sono posizioni aperte adeguate al tuo profilo, inviaci comunque il tuo CV, mettendo nell'oggetto dell'email: developer o tester, ambiente Java, .Net o Embedded, anzianità professionale, luogo di lavoro desiderato. Esempio: Developer Java/J2EE (3 anni) - Milano.",
+      'Se pensi di avere le caratteristiche per far parte del nostro team e non ci sono posizioni aperte adeguate al tuo profilo, inviaci comunque il tuo CV, mettendo nell’oggetto dell’email: developer o tester, ambiente Java, .Net o Embedded, anzianità professionale, luogo di lavoro desiderato. Esempio: Developer Java/J2EE (3 anni) - Milano.',
     spontaneousSubject: 'Candidatura spontanea',
     careerTitle: 'Come si cresce in Tecneva',
     career: [
@@ -186,9 +186,9 @@ const it = {
     title: 'Parliamone',
     details: 'Sedi e dati societari',
     doors: [
-      { who: 'Per un progetto o una consulenza', key: 'sales' },
-      { who: 'Per lavorare con noi', key: 'jobs' },
-      { who: 'Per informazioni', key: 'info' },
+      { who: 'Progetti e consulenza', key: 'sales' },
+      { who: 'Candidature', key: 'jobs' },
+      { who: 'Informazioni', key: 'info' },
     ],
     phoneLabel: 'Telefono',
     copy: 'Copia',
@@ -238,7 +238,7 @@ const en: Copy = {
   hero: {
     title: 'Every project finds its people',
     second: 'Every person finds their project',
-    meta: 'Software Development & Consulting · Novara, Italy, since 2007',
+    meta: 'IT consulting and software development in Novara, Italy, since 2007',
   },
   about: {
     title: 'Novara,',
@@ -250,7 +250,7 @@ const en: Copy = {
     lead: 'Before we recommend a consultant, we work through the skills, time and budget you need. If we fall short, we tell you straight away and look for an alternative with our partners.',
     enthusiasm: {
       title: 'Enthusiasm and competence',
-      p: "Hiring and career development for our employees and collaborators are based on techniques learned and refined at the world's leading software companies, applied with care, patience and rigour to ensure enthusiastic, competent people. This gives us a very low turnover, which benefits the continuity and quality of our consulting and the maintenance of the projects we build for our clients.",
+      p: 'Hiring and career development for our employees and collaborators are based on techniques learned and refined at the world’s leading software companies, applied with care, patience and rigour to ensure enthusiastic, competent people. This gives us a very low turnover, which benefits the continuity and quality of our consulting and the maintenance of the projects we build for our clients.',
     },
     statement: {
       title: 'Our commitment to clients and consultants',
@@ -313,7 +313,7 @@ const en: Copy = {
       brochure: 'Product brochure (PDF, Italian)',
       site: 'Isarflow website',
     },
-    partnersTitle: 'Tecneva & Partners',
+    partnersTitle: 'Our partners',
     partnersLead:
       'When a project needs skills we do not have, we say so and bring in our partners: quality software products and consultants who are experts in their fields, with experience, professionalism and passion.',
     partners: [
@@ -358,9 +358,9 @@ const en: Copy = {
     title: 'Let’s talk',
     details: 'Offices and company details',
     doors: [
-      { who: 'For a project or consultancy', key: 'sales' },
-      { who: 'To work with us', key: 'jobs' },
-      { who: 'For information', key: 'info' },
+      { who: 'Projects and consulting', key: 'sales' },
+      { who: 'Careers', key: 'jobs' },
+      { who: 'Information', key: 'info' },
     ],
     phoneLabel: 'Phone',
     copy: 'Copy',

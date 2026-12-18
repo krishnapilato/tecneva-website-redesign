@@ -330,7 +330,7 @@ export function createToolbox(count: number) {
     else progress = Math.min(1, progress + dt / 0.37);
     if (!progress) current = active;
     const rise = progress * (2 - progress);
-    const yaw = 0.43 + mouseX * 0.17 + 0.05 * Math.sin(phase);
+    const yaw = 0.43 + mouseX * 0.17;
     const pitch = 0.34 + mouseY * 0.09;
     const co = Math.cos(yaw),
       si = Math.sin(yaw),
@@ -343,11 +343,9 @@ export function createToolbox(count: number) {
       z[i] = (depth * cp - v.y * sp) / 420;
     });
 
-    const tilt =
-      (1 - rise) * -0.55 +
-      (current === 3 ? phase * 0.6 : 0.06 * Math.sin(phase * 2));
-    const turn =
-      (1 - rise) * 1.1 + mouseX * 0.28 + 0.18 * Math.cos(phase * 1.6);
+    // At rest only the parts that really turn keep moving: the gear here, the clock hand below.
+    const tilt = (1 - rise) * -0.55 + (current === 3 ? phase * 0.6 : 0);
+    const turn = (1 - rise) * 1.1 + mouseX * 0.28 + 0.18;
     const scale = 0.35 + 0.65 * rise;
     const ct = Math.cos(tilt),
       st = Math.sin(tilt),
@@ -363,9 +361,7 @@ export function createToolbox(count: number) {
       const vy = j >= hand ? 2 + (v.y - 2) * Math.cos(tick) : v.y;
       const u = (vx * ct - vy * st) * scale;
       x[i] = (u * cy - 3 * (1 - rise)) / 100;
-      y[i] =
-        ((vx * st + vy * ct) * scale + 16 - rise * (45 + Math.sin(phase * 3))) /
-        100;
+      y[i] = ((vx * st + vy * ct) * scale + 16 - rise * 45) / 100;
       z[i] = (u * sy) / 420;
     });
   }

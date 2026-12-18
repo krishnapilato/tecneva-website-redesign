@@ -17,13 +17,13 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const root = document.documentElement;
 
 const acts = $$('[data-station]');
+const stages = $$('.act .stage');
 const copies = $$('.copy');
 const services = $$('[data-service]');
 const rail = $('.rail')!;
 const links = $$('[data-rail]');
 const finale = $('.finale')!;
 const signoff = $('.signoff')!;
-const grid = $('.world-grid')!;
 const canvas = $<HTMLCanvasElement>('[data-world="back"]')!;
 
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
@@ -42,9 +42,18 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     layers: services.length,
     signal: abort.signal,
   });
-  // Lower lerp and a lighter wheel: each notch glides further and settles more softly between the scene dissolves.
+  let nativeTouch = false;
   const lenis = new Lenis({
     anchors: true,
+    syncTouch: true,
+    virtualScroll: ({ event }) => {
+      if (!('touches' in event)) return true;
+      // Leave the entire pinch to the browser, including both touchend events.
+      if (event.type === 'touchstart')
+        nativeTouch =
+          event.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1;
+      return !nativeTouch;
+    },
     lerp: 0.065,
     wheelMultiplier: 0.85,
   });
@@ -80,10 +89,20 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     service = 0,
     end = 0;
   let stops: number[] = [],
+    spill: number[] = [],
     cross = 1,
     bottom = 1;
   let logoReady = false;
   const serviceIndex = acts.findIndex((el) => el.id === 'servizi');
+  const contactIndex = acts.findIndex((el) => el.id === 'contatti');
+  const revealContacts = gsap.from('.doors li, .contact .more', {
+    paused: true,
+    y: 12,
+    opacity: 0,
+    duration: 0.7,
+    stagger: 0.1,
+    ease: 'power1.out',
+  });
   world.ready.then(
     () => {
       logoReady = true;
@@ -106,13 +125,15 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       dots: o.dots * (1 - mark),
       tint: o.tint * (1 - smooth(band(close, 0.81, 0.97))),
     });
-    grid.style.opacity = String(0.35 * (1 - logo));
   }
 
   // Read geometry on refresh only. The CSS negative margin places each anchor at the end of its transition.
   function measure() {
     stops = [...acts, finale].map((el) => el.offsetTop);
     cross = -parseFloat(getComputedStyle(acts[1]).scrollMarginTop);
+    const frame = parseFloat(getComputedStyle(stages[0]).minHeight);
+    spill = stages.map((stage) => Math.max(0, stage.offsetHeight - frame));
+    acts.forEach((act, i) => act.style.setProperty('--spill', `${spill[i]}px`));
     bottom = ScrollTrigger.maxScroll(window);
     if (import.meta.env.DEV) {
       console.assert(
@@ -140,14 +161,15 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     });
     copies.forEach((el, i) => {
       const d = i - scene;
-      // Counter the outgoing stage's natural scroll so both texts dissolve in place.
-      const offset = Math.max(0, Math.min(cross, y - stops[i + 1]));
+      // Only a scene taller than the viewport needs to travel during its hold.
+      const travel = Math.max(0, spill[i] - Math.max(0, stops[i + 1] - y));
       const opacity = 1 - smooth(band(Math.abs(d), 0.04, 0.4));
       el.style.opacity = String(opacity);
-      el.style.transform = `translateY(${offset + d * 60}px)`;
+      el.style.transform = `translateY(${d * 30 - travel}px)`;
       el.inert = opacity < 0.1;
     });
 
+    revealContacts.progress(band(scene, contactIndex - 0.36, contactIndex));
     const progress =
       band(y, stops[serviceIndex] + cross, stops[serviceIndex + 1]) *
       services.length;
@@ -184,36 +206,23 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
 
   const reveal = () => {
     root.classList.remove('intro');
+    // power4.out is the curve of --ease-out in global.css.
     gsap.from('.hero-copy > *', {
       opacity: 0,
-      y: 24,
-      duration: 1,
-      ease: 'power3.out',
-      stagger: 0.1,
+      y: 12,
+      duration: 0.5,
+      ease: 'power4.out',
+      stagger: 0.05,
     });
-    // Explicit end values: these elements carry CSS opacity transitions, so a from() tween would read a mid-transition
-    // value as its target and freeze there (the logo stuck at 1% opacity). clearProps hands control back to the CSS.
+    // Explicit end value: the rail carries a CSS opacity transition, so a from() tween would read a mid-transition
+    // value as its target and freeze there. clearProps hands control back to the CSS.
     gsap.fromTo(
-      '.bar > *',
-      { opacity: 0, y: -8 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-        stagger: 0.08,
-        delay: 0.2,
-        clearProps: 'opacity,transform',
-      },
-    );
-    gsap.fromTo(
-      '.rail',
+      '.bar, .rail',
       { opacity: 0 },
       {
         opacity: 1,
-        duration: 0.8,
-        ease: 'power2.out',
-        delay: 0.4,
+        duration: 0.5,
+        ease: 'power4.out',
         clearProps: 'opacity',
       },
     );
@@ -283,6 +292,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     gsap.ticker.remove(tick);
     lenis.destroy();
     root.classList.remove('intro', 'closing');
+    acts.forEach((act) => act.style.removeProperty('--spill'));
     for (const el of [...copies, signoff]) {
       el.inert = false;
       el.style.removeProperty('opacity');

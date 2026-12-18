@@ -16,7 +16,7 @@ Funziona e si può mostrare al cliente; prima della 1.0 mancano le cose elencate
 
 **Il primo schermo.** Il claim a sinistra, l'Italia a destra, Novara accesa. La mappa si inclina appena seguendo il mouse.
 
-![Hero: "Ogni progetto trova le sue persone. Ogni persona, il suo progetto." accanto alla mappa a punti dell'Italia](docs/screenshots/02-hero.jpg)
+![Hero: "Ogni progetto trova le sue persone / Ogni persona, il suo progetto" accanto alla mappa a punti dell'Italia](docs/screenshots/02-hero.jpg)
 
 **I servizi.** I punti formano una cassetta degli attrezzi. Scorrendo o cliccando sul nome di un servizio, lo strumento in uso rientra e dalla cassetta esce quello del servizio selezionato.
 

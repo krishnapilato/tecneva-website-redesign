@@ -340,10 +340,13 @@ export function createWorld({
       my = (-(barH() / 2) * MAP_Z) / f,
       mz = 0;
     if (!wide) {
-      const s = (h * 0.36) / (2 * MAP_HALF_H * cosP);
+      // On short phones keep Novara's label below the bar and the south above the text.
+      const clearance =
+        (weight(0) + weight(6)) * clamp(150 - h * 0.175, 0, h * 0.16);
+      const s = (h * 0.36 - clearance) / (2 * MAP_HALF_H * cosP);
       mx = 0;
       mz = MAP_Z - f / s;
-      my = (h * 0.24) / s;
+      my = (h * 0.24 - clearance / 2) / s;
     }
     const [nx, ny, nz] = toWorld(...places.novara);
     // Keep the entire coastline to the right as the hero title arrives.
@@ -357,8 +360,8 @@ export function createWorld({
     const fy = ny + ((wide ? -barH() / 2 : h * 0.24) * dz) / f;
     const scale = Math.min(h * 0.32, w * 0.4);
     return {
-      x: lerp(lerp(mx, fx, focus), 0, center) + Math.sin(now * 0.00021) * 0.014,
-      y: lerp(lerp(my, fy, focus), 0, center) + Math.cos(now * 0.00017) * 0.01,
+      x: lerp(lerp(mx, fx, focus), 0, center),
+      y: lerp(lerp(my, fy, focus), 0, center),
       z: lerp(lerp(mz, nz - dz, focus), MAP_Z - f / scale, center),
     };
   }
@@ -697,17 +700,16 @@ export function createWorld({
       label(city, x, y, route);
     }
 
-    // Novara: the hub, with a ring that opens as it lights and breathes while the network is live.
+    // Novara: the hub, with a ring that opens as it lights.
     const ring = ease(clamp(state.hub)) * landed;
     if (ring > 0) {
-      const breath = (0.5 + 0.5 * Math.sin(now * 0.0022)) * 5;
       ctx.globalAlpha = ring;
       ctx.beginPath();
       ctx.arc(ax, ay, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = ring * (0.75 - 0.35 * (breath / 5));
+      ctx.globalAlpha = ring * 0.6;
       ctx.beginPath();
-      ctx.arc(ax, ay, 6 + 16 * ring + breath, 0, Math.PI * 2);
+      ctx.arc(ax, ay, 6 + 16 * ring, 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;

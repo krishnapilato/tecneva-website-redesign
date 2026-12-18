@@ -6,10 +6,9 @@
   --color-ink: #15171a;
   --color-ink-soft: #4b5158;
   --color-grey: #6c6c6c; /* the original site's grey */
-  /* One hue, three strengths: brand orange for fills, lines and dots; deeper stops for orange text on the light ground. */
+  /* Orange is the lit point: where you are (Novara, the current stop, the service in use) or what to press. Nothing else. */
   --color-orange: #ff6600;
-  --color-orange-deep: #e05a00; /* large text and icons: 3:1 on the ground */
-  --color-orange-ink: #b34400; /* small text: 4.5:1 on the ground */
+  --color-orange-ink: #b34400; /* orange as text: 4.5:1 on the ground */
   --font-display: 'IBM Plex Sans Variable', 'IBM Plex Sans', Arial, sans-serif;
   --font-sans: 'IBM Plex Sans Variable', 'IBM Plex Sans', Arial, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -18,7 +17,7 @@
 :root {
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --rail-space: var(--gutter);
-  --line: rgb(21 23 26 / 0.12);
+  --line: rgb(21 23 26 / 0.1);
   /* One grid for the whole page: the header, the text and the finale share --inset at the sides, and every scene is
      centred on the area under the header (--bar-h). world.ts mirrors these numbers for the map and the shapes. */
   --bar-h: 72px;
@@ -57,9 +56,9 @@ body {
   color: var(--color-ink);
 }
 :focus-visible {
-  outline: 2px solid var(--color-orange-deep);
-  outline-offset: 3px;
-  border-radius: 6px;
+  outline: 2px solid var(--color-orange-ink);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 a {
   color: inherit;
@@ -73,7 +72,7 @@ h3 {
   font-family: var(--font-display);
   margin: 0;
   text-wrap: balance;
-  font-weight: 600;
+  font-weight: 500;
 }
 p,
 li {
@@ -100,11 +99,11 @@ p {
   left: 1rem;
   top: 1rem;
   z-index: 70;
-  padding: 0.6rem 1rem;
+  padding: 8px 16px;
   border-radius: 8px;
   background: var(--color-orange);
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 500;
   transform: translateY(-200%);
 }
 .skip:focus-visible {
@@ -116,7 +115,6 @@ p {
 .intro .bar,
 .intro .rail,
 .intro main,
-.intro .world-grid,
 .intro .world-labels {
   opacity: 0;
   animation: intro-safety 0.6s 7s forwards;
@@ -142,16 +140,6 @@ p {
   height: 100%;
   display: block;
 }
-.world-grid {
-  position: absolute;
-  inset: -25%;
-  background-image:
-    linear-gradient(to right, rgb(21 23 26 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(21 23 26 / 0.05) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse at center, black 25%, transparent 70%);
-}
-
 .world-labels {
   position: fixed;
   inset: 0;
@@ -166,27 +154,18 @@ p {
   left: 0;
   top: 0;
   opacity: 0;
-  display: grid;
-  gap: 2px;
   width: max-content;
-  font-size: 0.8125rem;
-  line-height: 1.3;
 }
-/* Place labels are small white chips, so they read as labels on top of the points instead of mixing with them. */
+/* Place labels are small white tags, so they read as labels on top of the points instead of mixing with them. */
 .world-labels strong {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
   background: var(--color-card);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 4px 12px -4px rgb(21 23 26 / 0.2);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--line);
+  font: 500 0.8125rem/1.25 var(--font-sans);
 }
 .world-labels [data-place='novara'] strong::before {
   content: '';
@@ -196,15 +175,13 @@ p {
   background: var(--color-orange);
 }
 .world-labels [data-anchor='top'] {
-  translate: -50% calc(-100% - 30px);
-  text-align: center;
+  translate: -50% calc(-100% - 32px);
 }
 .world-labels [data-anchor='right'] {
   translate: 12px -50%;
 }
 .world-labels [data-anchor='left'] {
   translate: calc(-100% - 12px) -50%;
-  text-align: right;
 }
 
 /* ---------- Chrome ---------- */
@@ -237,12 +214,11 @@ p {
   align-items: center;
   gap: 20px;
 }
-/* Language: a two-way segmented control, the current language raised, so EN no longer floats alone. */
+/* Language: a two-way segmented control, as tall as the button beside it. */
 .lang {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
+  padding: 4px;
+  border-radius: 8px;
   background: var(--color-ground);
   box-shadow: inset 0 0 0 1px var(--line);
 }
@@ -250,47 +226,38 @@ p {
   display: grid;
   place-items: center;
   min-width: 36px;
-  height: 34px;
+  height: 32px;
   box-sizing: border-box;
   padding: 0 8px;
-  border-radius: 7px;
+  border-radius: 4px;
   color: var(--color-grey);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   transition:
-    color 200ms var(--ease-out),
-    background-color 200ms var(--ease-out);
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 }
 .lang-item.is-current {
   background: var(--color-card);
   color: var(--color-ink);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 1px 2px rgb(21 23 26 / 0.12);
+  box-shadow: 0 0 0 1px var(--line);
 }
 a.lang-item:hover {
   color: var(--color-ink);
 }
-/* Same height as the language control (34 + 2 × 3), so the two sit on one line. */
-.bar .btn {
-  height: 40px;
-  box-sizing: border-box;
-  padding: 0 16px;
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.1rem;
+  height: 40px;
+  padding: 0 16px;
   border-radius: 8px;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    transform 140ms var(--ease-out),
+    transform 160ms var(--ease-out),
     background-color 160ms var(--ease-out);
 }
 .btn:active {
@@ -300,40 +267,11 @@ a.lang-item:hover {
   background: var(--color-orange);
   color: var(--color-ink);
 }
-.btn .icon {
-  flex: none;
-}
 
 @media (hover: hover) and (pointer: fine) {
   .btn-accent:hover {
     background: #ff7a26;
   }
-}
-
-/* Icon tiles on the contact rows: a flat squircle with a white glyph. Graphite by default, orange on the sales door,
-   the one row that matters. No gloss, no inner highlight: the tile is a marker, not an object. */
-.tile {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 26%;
-  color: #fff;
-  background: var(--color-ink-soft);
-  transition: filter 200ms var(--ease-out);
-}
-@supports (corner-shape: squircle) {
-  .tile {
-    border-radius: 50%;
-    corner-shape: squircle;
-  }
-}
-.tile .icon {
-  stroke-width: 2;
-}
-.tile-orange {
-  background: var(--color-orange-deep);
 }
 
 /* The rail is quiet until someone looks for a particular stop. */
@@ -399,7 +337,7 @@ a.lang-item:hover {
 .rail-label {
   position: absolute;
   left: 100%;
-  padding: 6px 12px;
+  padding: 4px 12px;
   white-space: nowrap;
   font-size: 0.875rem;
   background: var(--color-ground);
@@ -433,19 +371,10 @@ a.lang-item:hover {
   justify-self: end;
 }
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font: 500 clamp(0.875rem, 0.9vw, 0.9375rem)/1.45 var(--font-sans);
+  font: 500 0.875rem/1.5 var(--font-sans);
   color: var(--color-ink-soft);
-  margin-bottom: clamp(1.25rem, 3.4svh, 2.5rem);
-}
-.eyebrow::before {
-  content: '';
-  width: 2.6rem;
-  height: 1px;
-  background: var(--color-orange);
-  flex: none;
+  margin-bottom: clamp(0.75rem, 2svh, 1.25rem);
+  text-wrap: balance;
 }
 .copy h1,
 .copy > h2:not(.eyebrow),
@@ -465,7 +394,7 @@ a.lang-item:hover {
   font-size: clamp(2.25rem, min(3.8vw, 7svh), 4.75rem);
 }
 .hero-second {
-  color: var(--color-orange-deep);
+  color: var(--color-grey);
   margin-top: 0.13em;
 }
 .about h2:not(.eyebrow) {
@@ -473,9 +402,8 @@ a.lang-item:hover {
 }
 .about em {
   display: block;
-  color: var(--color-orange-deep);
+  color: var(--color-grey);
   font-style: normal;
-  font-weight: 400;
 }
 .lead {
   margin-top: clamp(1.25rem, 3svh, 2rem);
@@ -486,37 +414,37 @@ a.lang-item:hover {
 }
 .lead + .lead {
   color: var(--color-ink);
-  margin-top: 0.8em;
+  margin-top: 1rem;
 }
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 4px 24px;
   margin-top: 1.5rem;
   font-size: 0.875rem;
 }
 .links a,
 .signoff a,
-.positions span,
 .sheet-body a:has(> .icon) {
   display: inline-flex;
   gap: 8px;
   align-items: center;
 }
-.links a:first-child,
-.positions span,
+.links a,
+.signoff a {
+  min-height: 44px;
+}
 .copy a:hover,
 .signoff a:hover {
   color: var(--color-orange-ink);
 }
-/* The product's primary action is a button like the header one; the brochure stays a quiet link beside it. */
-.links a.btn,
-.links a.btn:hover {
-  color: var(--color-ink);
-  text-decoration: none;
-}
 .links a:hover {
   text-decoration: underline;
+}
+/* The product's primary action is a button like the header one; the brochure stays a quiet link beside it. */
+.links a.btn {
+  color: var(--color-ink);
+  text-decoration: none;
 }
 
 /* The row is also the starting rectangle for the full-screen dialog. */
@@ -532,7 +460,7 @@ a.lang-item:hover {
   color: var(--color-ink);
   font: 500 1rem/1.4 var(--font-sans);
   text-align: left;
-  transition: color 200ms var(--ease-out);
+  transition: color 160ms var(--ease-out);
 }
 .more:first-of-type {
   margin-top: clamp(1.5rem, 4svh, 3rem);
@@ -540,11 +468,13 @@ a.lang-item:hover {
 .more:last-of-type {
   border-bottom: 1px solid var(--line);
 }
-.more-mark {
-  color: var(--color-orange-deep);
-  font: 400 1.6rem/1 var(--font-sans);
+.more .icon {
+  flex: none;
+  margin-right: -4px; /* the plus, not its box, sits on the column edge */
+  color: var(--color-ink-soft);
 }
-.more:hover {
+.more:hover,
+.more:hover .icon {
   color: var(--color-orange-ink);
 }
 
@@ -560,24 +490,52 @@ html:has(.sheet[open]) {
   height: 100dvh;
   max-height: none;
   border: 0;
+  padding: 0;
+  overflow: clip;
+  background: transparent;
+  color: var(--color-ink-soft);
+  line-height: 1.6;
+}
+.sheet::backdrop {
+  background: rgb(21 23 26 / 30%);
+  opacity: var(--shade, 0);
+}
+.sheet:has(.sheet-genie) .sheet-window {
+  opacity: 0;
+  overflow: hidden;
+}
+.sheet-genie {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 26%));
+}
+.sheet-genie > div {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: clip;
+  transform-origin: 0 0;
+  background: var(--color-card);
+}
+.sheet-genie .sheet-content {
+  position: absolute;
+}
+.sheet-genie .sheet-head {
+  position: relative;
+}
+.sheet-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   padding: 0 var(--gutter);
   background: var(--color-card);
-  color: var(--color-ink-soft);
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-top: 7rem;
   scrollbar-width: none;
-  line-height: 1.6;
 }
-.sheet[open] {
-  display: flex;
-  flex-direction: column;
-}
-.sheet::-webkit-scrollbar {
+.sheet-window::-webkit-scrollbar {
   display: none;
-}
-.sheet::backdrop {
-  background: transparent;
 }
 .sheet-content {
   flex: none;
@@ -601,31 +559,32 @@ html:has(.sheet[open]) {
   font-size: clamp(1.5rem, 3.2vw, 2.25rem);
   font-weight: 500;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--color-ink);
-  transform-origin: left center;
 }
 .sheet-close {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
+  margin-right: -12px; /* the cross, not its touch area, sits on the column edge */
+  border-radius: 8px;
   flex: none;
-  color: var(--color-orange-deep);
+  color: var(--color-ink-soft);
   cursor: pointer;
   transition:
-    background-color 200ms var(--ease-out),
-    color 200ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
 }
 .sheet-close:hover {
   background: var(--color-ground);
   color: var(--color-ink);
 }
 .sheet-close:active {
-  transform: scale(0.94);
+  transform: scale(0.97);
 }
+
 .sheet-body {
   display: grid;
   gap: 1rem;
@@ -647,7 +606,7 @@ html:has(.sheet[open]) {
   margin: 0;
 }
 .sheet-body li::marker {
-  color: var(--color-orange);
+  color: var(--color-grey);
 }
 .sheet-body li + li {
   margin-top: 0.5em;
@@ -659,48 +618,65 @@ html:has(.sheet[open]) {
   gap: 1rem;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
+  color: var(--color-ink);
   text-decoration: none;
 }
 .positions span {
   flex: none;
   font-size: 0.875rem;
+  color: var(--color-ink-soft);
 }
 .doors {
-  margin-top: 2rem;
+  container-type: inline-size;
+  margin-top: clamp(1.5rem, 4svh, 3rem);
 }
 .doors li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   border-top: 1px solid var(--line);
 }
 .doors a {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  column-gap: 16px;
-  padding: 16px 0;
-  text-decoration: none;
+  align-items: baseline;
+  gap: 4px 1rem;
+  padding-block: clamp(0.75rem, 2svh, 1.25rem);
 }
-.doors .tile {
-  grid-area: 1 / 1 / 3;
-  width: 40px;
-  height: 40px;
-}
-.doors span:not(.tile) {
-  grid-column: 2;
-  color: var(--color-grey);
+.doors a span {
+  color: var(--color-ink-soft);
   font-size: 0.875rem;
 }
 .doors strong {
-  grid-column: 2;
-  font: 500 clamp(1.15rem, 1.6vw, 1.75rem)/1.25 var(--font-display);
+  font: 500 clamp(1.125rem, 1.6vw, 1.625rem)/1.3 var(--font-display);
+  overflow-wrap: anywhere;
 }
-.doors a > svg {
-  grid-area: 1 / 3 / 3;
-  color: var(--color-orange-deep);
+@container (min-width: 30rem) {
+  .doors a {
+    grid-template-columns: 38% 1fr;
+    padding-block: clamp(1rem, 2.5svh, 1.75rem);
+  }
+}
+.copy-contact {
+  min-height: 44px;
+  min-width: 4rem;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+.copy-contact span {
+  border-bottom: 1px solid var(--line);
+  padding-block: 0.125rem;
+}
+.copy-contact:is(:hover, :focus-visible, .is-done),
+.doors a:is(:hover, :focus-visible) strong {
+  color: var(--color-orange-ink);
+}
+.copy-contact:is(:hover, :focus-visible, .is-done) span {
+  border-color: currentColor;
 }
 .contact .more:first-of-type {
   margin-top: 0;
@@ -721,15 +697,10 @@ html:has(.sheet[open]) {
   justify-content: space-between;
   font-size: 0.875rem;
 }
-.signoff svg {
-  rotate: -90deg;
-  color: var(--color-orange-deep);
-}
-.motion .bar-logo,
 .motion .rail {
   transition:
-    opacity 0.25s,
-    visibility 0.25s;
+    opacity 300ms var(--ease-out),
+    visibility 300ms;
 }
 .closing .rail:not(:focus-within) {
   visibility: hidden;
@@ -744,12 +715,11 @@ html:has(.sheet[open]) {
   margin-top: 2rem;
 }
 .service-list h3 {
-  font-size: clamp(1.1rem, min(1.6vw, 3svh), 1.75rem);
-  font-weight: 500;
+  font-size: clamp(1.125rem, min(1.6vw, 3svh), 1.75rem);
 }
 .service-list p {
   max-width: 48ch;
-  font-size: clamp(0.95rem, 1vw, 1.0625rem);
+  font-size: 1rem;
   color: var(--color-ink-soft);
   line-height: 1.6;
 }
@@ -757,14 +727,16 @@ html:has(.sheet[open]) {
   margin-top: 1rem;
 }
 
-/* Overlap by one viewport. After the hold, a tall stage scrolls normally
-   until its last line is visible, then the next transition starts. */
+/* Keep the outgoing stage sticky through the entire dissolve. The extra
+   runway overlaps the next section, so the chapter stops stay in place. */
 .motion .stage {
   position: sticky;
   top: 0;
 }
 .motion .act {
   --hold: 40svh;
+  --tail: calc(var(--cross) + var(--spill, 0px));
+  margin-bottom: calc(-1 * (var(--frame) + var(--tail)));
 }
 .motion .hero {
   --hold: 18svh;
@@ -773,14 +745,13 @@ html:has(.sheet[open]) {
 .motion .finale::after {
   content: '';
   display: block;
-  height: calc(var(--cross) + var(--hold));
+  height: calc(var(--cross) + var(--hold) + var(--tail, 0px));
 }
 .motion .hero::after {
-  height: var(--hold);
+  height: calc(var(--hold) + var(--tail));
 }
 .motion .act + .act,
 .motion .finale {
-  margin-top: calc(-1 * var(--frame));
   scroll-margin-top: calc(-1 * var(--cross));
 }
 .motion .finale {
@@ -819,7 +790,7 @@ html:has(.sheet[open]) {
 .motion .service-list h3 {
   color: var(--color-grey);
   line-height: 1.34;
-  padding: 0.1em 0;
+  padding: 2px 0;
 }
 .motion .service-list button {
   cursor: pointer;
@@ -836,9 +807,9 @@ html:has(.sheet[open]) {
   pointer-events: none;
   grid-area: var(--description) / 1;
   opacity: 0;
-  padding-top: 1.15rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--line);
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 .motion .service-list .active p {
   opacity: 1;
@@ -853,10 +824,12 @@ html:has(.sheet[open]) {
   .bar-logo img {
     width: min(26vw, 7rem);
   }
+  .bar-actions {
+    gap: 12px;
+  }
   .bar .btn {
-    height: 40px;
     padding: 0 12px;
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
   }
   .copy,
   .hero .copy {
@@ -887,11 +860,7 @@ html:has(.sheet[open]) {
   }
   .eyebrow {
     font-size: 0.8125rem;
-    gap: 12px;
-    margin-bottom: 1rem;
-  }
-  .eyebrow::before {
-    width: 1.5rem;
+    margin-bottom: 0.75rem;
   }
   .copy h1,
   .copy > h2:not(.eyebrow),
@@ -915,10 +884,16 @@ html:has(.sheet[open]) {
   .service-list,
   .doors,
   .more:first-of-type {
-    margin-top: 1.1rem;
+    margin-top: 1rem;
   }
   .contact .more:first-of-type {
     margin-top: 0;
+  }
+  .doors a {
+    padding-block: clamp(0.375rem, 7svh - 2.5rem, 1rem);
+  }
+  .doors a span {
+    font-size: 0.8125rem;
   }
   .service-list h3 {
     font-size: clamp(1rem, min(4.4vw, 2.4svh), 1.3rem);
@@ -931,19 +906,9 @@ html:has(.sheet[open]) {
     margin-top: 12px;
     padding-top: 12px;
   }
-  .doors a {
-    padding: 12px 0;
-  }
+
   .signoff {
     font-size: 0.8125rem;
-  }
-}
-@media (max-width: 370px) {
-  .bar .btn svg {
-    display: none;
-  }
-  .bar-actions {
-    gap: 12px;
   }
 }
 @media (max-height: 740px), (max-width: 360px) {
@@ -1017,113 +982,23 @@ html:not(.motion) .hero .copy {
   padding-block: 10svh;
 }
 
-/* ---------- Micro-interactions ----------
-   Each one confirms what the pointer or finger is on, then settles: a colour, a few pixels, a press. Nothing loops,
-   only transform, opacity and colour change, and reduced motion keeps the colour changes without the travel. */
-.btn-accent {
-  box-shadow: 0 1px 2px rgb(21 23 26 / 0.15);
-}
-.links a svg,
-.positions a svg,
-.doors a > svg,
-.signoff a svg {
-  transition:
-    transform 240ms var(--ease-out),
-    translate 240ms var(--ease-out);
-}
+/* ---------- Feedback ----------
+   A colour on hover, a small press. Nothing travels and nothing loops. */
 .doors strong,
-.positions a {
-  transition: color 200ms var(--ease-out);
+.copy-contact,
+.positions :is(a, span) {
+  transition: color 160ms var(--ease-out);
 }
 .doors a:active,
 .positions a:active,
 .service-list button:active,
-.copy-mail:active {
-  transform: scale(0.98);
-}
-
-.copy-mail {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--color-card);
-  color: var(--color-grey);
-  font: 500 0.8125rem/1 var(--font-sans);
-  cursor: pointer;
-  transition:
-    color 200ms var(--ease-out),
-    border-color 200ms var(--ease-out),
-    transform 140ms var(--ease-out);
-}
-.copy-mail .icon:nth-of-type(2) {
-  display: none;
-}
-.copy-mail.is-done {
-  color: var(--color-orange-ink);
-  border-color: currentColor;
-}
-.copy-mail.is-done .icon:nth-of-type(1) {
-  display: none;
-}
-.copy-mail.is-done .icon:nth-of-type(2) {
-  display: block;
+.copy-contact:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .doors a:hover strong,
-  .positions a:hover {
+  .positions a:hover,
+  .positions a:hover span {
     color: var(--color-orange-ink);
-  }
-  .doors a:hover .tile {
-    filter: brightness(1.08);
-  }
-  .copy-mail:hover {
-    color: var(--color-ink);
-    border-color: rgb(21 23 26 / 0.28);
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .doors a:hover > svg,
-  .positions a:hover svg,
-  .links a:hover svg {
-    transform: translateX(4px);
-  }
-  .signoff a:hover svg {
-    translate: 0 -3px;
-  } /* translate, not transform: the arrow is rotated, so transform would move it sideways */
-}
-@media (max-width: 899px) {
-  .copy-mail span {
-    display: none;
-  }
-  .copy-mail {
-    width: 36px;
-    justify-content: center;
-    padding: 0;
-  }
-}
-
-.copy-mail.is-done .icon:nth-of-type(2) {
-  animation: pop 320ms var(--ease-out);
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .copy-mail.is-done .icon:nth-of-type(2) {
-    animation-name: fade;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
   }
 }

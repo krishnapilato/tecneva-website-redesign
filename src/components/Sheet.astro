@@ -18,9 +18,7 @@ const { id, title, close } = Astro.props;
   aria-haspopup="dialog"
 >
   {title}
-  <span class="more-mark" aria-hidden="true">
-    +
-  </span>
+  <Icon name="plus" />
 </button>
 <dialog
   class="sheet"
@@ -28,82 +26,49 @@ const { id, title, close } = Astro.props;
   data-lenis-prevent
   aria-labelledby={`${id}-title`}
 >
-  <div class="sheet-content">
-    <div class="sheet-head">
-      <h2 id={`${id}-title`}>{title}</h2>
-      <button
-        type="button"
-        class="sheet-close"
-        commandfor={id}
-        command="close"
-        aria-label={close}
-      >
-        <Icon name="close" size={28} />
-      </button>
-    </div>
-    <div class="sheet-body">
-      <slot />
+  <div class="sheet-window">
+    <div class="sheet-content">
+      <div class="sheet-head">
+        <h2 id={`${id}-title`}>{title}</h2>
+        <button
+          type="button"
+          class="sheet-close"
+          commandfor={id}
+          command="close"
+          aria-label={close}
+        >
+          <Icon name="close" />
+        </button>
+      </div>
+      <div class="sheet-body">
+        <slot />
+      </div>
     </div>
   </div>
 </dialog>
 
 <script>
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  import { genie } from '../scripts/genie';
 
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLDialogElement>('.sheet').forEach((sheet) => {
     const row = sheet.previousElementSibling as HTMLButtonElement;
-    const content = sheet.querySelector('.sheet-content')!;
-    const title = sheet.querySelector('h2')!;
+    const surface = sheet.querySelector<HTMLElement>('.sheet-window')!;
     const close = sheet.querySelector<HTMLButtonElement>('.sheet-close')!;
-    const body = sheet.querySelector('.sheet-body')!;
-    let animations: Animation[] = [];
+    let motion: ReturnType<typeof genie> | undefined;
     let closing = false;
-
-    // Measure both ways so resizing or scrolling a long dialog still returns to the row.
-    function transition(opening: boolean) {
-      const { top, right, bottom, left, height } = row.getBoundingClientRect();
-      const mask = `inset(${top}px ${innerWidth - right}px ${innerHeight - bottom}px ${left}px)`;
-      const button = close.getBoundingClientRect();
-      const mark = row.querySelector('.more-mark')!.getBoundingClientRect();
-      const x = left - title.getBoundingClientRect().left;
-      const y = top + height / 2 - button.top - button.height / 2;
-      const markX = mark.left + mark.width / 2 - button.left - button.width / 2;
-      const scale =
-        parseFloat(getComputedStyle(row).fontSize) /
-        parseFloat(getComputedStyle(title).fontSize);
-      const timing: KeyframeAnimationOptions = {
-        duration: opening ? 560 : 440,
-        direction: opening ? 'normal' : 'reverse',
-        easing: 'cubic-bezier(.65, 0, .25, 1)',
-      };
-      return [
-        sheet.animate({ clipPath: [mask, 'inset(0px)'] }, timing),
-        content.animate({ transform: [`translateY(${y}px)`, 'none'] }, timing),
-        title.animate(
-          {
-            transform: [`translateX(${x}px) scale(${scale})`, 'none'],
-            color: [getComputedStyle(row).color, getComputedStyle(title).color],
-          },
-          timing,
-        ),
-        close.animate(
-          {
-            transform: [
-              `translateX(${markX}px) rotate(-45deg) scale(.7)`,
-              'none',
-            ],
-          },
-          timing,
-        ),
-        body.animate({ opacity: [0, 0, 1] }, timing),
-      ];
-    }
 
     row.addEventListener('click', (event) => {
       event.preventDefault();
       sheet.showModal();
-      sheet.scrollTop = 0;
-      if (!reduced.matches) animations = transition(true);
+      // The scroller stops being focusable while the window folds.
+      close.focus({ preventScroll: true });
+      surface.scrollTop = 0;
+      if (reduced.matches) return;
+      motion = genie(sheet, row);
+      motion(true, () => {
+        motion = undefined;
+      });
     });
 
     function dismiss(event: Event) {
@@ -113,16 +78,13 @@ const { id, title, close } = Astro.props;
       const finish = () => {
         sheet.close();
         row.focus({ preventScroll: true });
-        animations = [];
+        motion = undefined;
         closing = false;
       };
-      if (reduced.matches) return finish();
-      if (animations[0]?.playState === 'running') {
-        animations.forEach((animation) => animation.reverse());
-      } else {
-        animations = transition(false);
-      }
-      animations[0].onfinish = finish;
+      if (!motion && reduced.matches) return finish();
+      // Reverse an in-flight opening, otherwise measure the current scrolled view.
+      motion ??= genie(sheet, row);
+      motion(false, finish);
     }
 
     sheet.addEventListener('keydown', (event) => {

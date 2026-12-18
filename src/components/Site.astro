@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon, { type IconName } from './Icon.astro';
+import Icon from './Icon.astro';
 import Sheet from './Sheet.astro';
 import { copy, contacts, positions, type Lang } from '../content/site';
 
@@ -18,12 +18,17 @@ const stations = Object.entries(t.nav.stations);
 const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 const p = t.network.places;
-// Flat icon tiles: one glyph per contact door.
-const doorIcons: Record<string, IconName> = {
-  sales: 'briefcase',
-  jobs: 'person',
-  info: 'info',
-};
+const contactRows = [
+  ...t.contact.doors.map(({ key, who }) => {
+    const address = contacts[key as 'sales' | 'jobs' | 'info'];
+    return { label: who, value: address, href: mail(address) };
+  }),
+  {
+    label: t.contact.phoneLabel,
+    value: contacts.phone,
+    href: `tel:${contacts.phoneHref}`,
+  },
+];
 ---
 
 <Base lang={lang} title={t.meta.title} description={t.meta.description}>
@@ -32,7 +37,6 @@ const doorIcons: Record<string, IconName> = {
   </a>
 
   <div class="world" aria-hidden="true">
-    <div class="world-grid"></div>
     <canvas data-world="back"></canvas>
   </div>
   <ul class="world-labels" data-world="labels" aria-hidden="true">
@@ -77,7 +81,6 @@ const doorIcons: Record<string, IconName> = {
         )}
       </span>
       <a class="btn btn-accent" href="#contatti">
-        <Icon name="chat" size={16} />
         {t.nav.cta}
       </a>
     </div>
@@ -177,7 +180,6 @@ const doorIcons: Record<string, IconName> = {
           <p class="links">
             <a class="btn btn-accent" href={mail(contacts.sales, 'Isarflow')}>
               {t.products.links.sales}
-              <Icon name="arrow" />
             </a>
             <a href={contacts.brochure} target="_blank" rel="noopener">
               {t.products.links.brochure}
@@ -238,10 +240,7 @@ const doorIcons: Record<string, IconName> = {
                 {group.roles.map((role) => (
                   <a href={mail(contacts.jobs, `${role} [${group.code}]`)}>
                     {role}
-                    <span>
-                      {t.careers.apply}
-                      <Icon name="arrow" size={16} />
-                    </span>
+                    <span>{t.careers.apply}</span>
                   </a>
                 ))}
               </div>
@@ -281,52 +280,26 @@ const doorIcons: Record<string, IconName> = {
     <section id="contatti" class="act contact" data-station>
       <div class="stage">
         <div class="copy">
-          <p class="eyebrow">
-            {p.novara} · {t.nav.stations.contatti}
-          </p>
+          <p class="eyebrow">{t.nav.stations.contatti}</p>
           <h2>{t.contact.title}</h2>
           <ul class="doors">
-            {t.contact.doors.map((door) => {
-              const address = contacts[door.key as 'sales' | 'jobs' | 'info'];
-              return (
-                <li>
-                  <a href={mail(address)}>
-                    <span
-                      class:list={[
-                        'tile',
-                        { 'tile-orange': door.key === 'sales' },
-                      ]}
-                    >
-                      <Icon name={doorIcons[door.key]} />
-                    </span>
-                    <span>{door.who}</span>
-                    <strong>{address}</strong>
-                    <Icon name="arrow" />
-                  </a>
-                  <button
-                    type="button"
-                    class="copy-mail"
-                    data-copy={address}
-                    data-done={t.contact.copied}
-                    aria-label={`${t.contact.copy} ${address}`}
-                  >
-                    <Icon name="copy" size={16} />
-                    <Icon name="done" size={16} />
-                    <span aria-live="polite">{t.contact.copy}</span>
-                  </button>
-                </li>
-              );
-            })}
-            <li>
-              <a href={`tel:${contacts.phoneHref}`}>
-                <span class="tile">
-                  <Icon name="phone" />
-                </span>
-                <span>{t.contact.phoneLabel}</span>
-                <strong>{contacts.phone}</strong>
-                <Icon name="arrow" />
-              </a>
-            </li>
+            {contactRows.map(({ label, value, href }) => (
+              <li>
+                <a href={href}>
+                  <span>{label}</span>
+                  <strong>{value}</strong>
+                </a>
+                <button
+                  type="button"
+                  class="copy-contact"
+                  data-copy={value}
+                  data-done={t.contact.copied}
+                  aria-label={`${t.contact.copy} ${value}`}
+                >
+                  <span aria-live="polite">{t.contact.copy}</span>
+                </button>
+              </li>
+            ))}
           </ul>
           <Sheet id="scheda-sedi" title={t.contact.details} close={t.nav.close}>
             <div class="addresses">
@@ -344,7 +317,7 @@ const doorIcons: Record<string, IconName> = {
               </div>
             </div>
             <p class="legal">
-              {t.contact.company}. {t.contact.legal.vat} {contacts.vat}.{' '}
+              {t.contact.company} {t.contact.legal.vat} {contacts.vat}.{' '}
               {t.contact.legal.rea} {contacts.rea}. {t.contact.legal.sdi}{' '}
               {contacts.sdi}. {t.contact.legal.pec}{' '}
               <a href={mail(contacts.pec)}>{contacts.pec}</a>.{' '}
@@ -365,7 +338,7 @@ const doorIcons: Record<string, IconName> = {
         <a href={mail(contacts.info)}>{contacts.info}</a>
         <a href="#benvenuto">
           {t.nav.back}
-          <Icon name="arrow" />
+          <Icon name="up" />
         </a>
       </div>
     </div>
@@ -373,7 +346,7 @@ const doorIcons: Record<string, IconName> = {
 </Base>
 
 <script>
-  // Copy an address in one click, since not everyone has a mail client set up. Works with or without motion.
+  // Both email addresses and the phone number can be copied without opening an app.
   document
     .querySelectorAll<HTMLButtonElement>('[data-copy]')
     .forEach((button) => {
