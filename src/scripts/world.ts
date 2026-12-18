@@ -193,7 +193,10 @@ export function createWorld({
     crop = document.createElement('canvas');
     crop.width = cw;
     crop.height = ch;
-    crop.getContext('2d')!.drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+    // In CPU memory like the canvas that reads it, or the first copy stalls on the GPU during the opening.
+    crop
+      .getContext('2d', { willReadFrequently: true })!
+      .drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
 
     // Candidates on a hex grid inside the letters, about a quarter more than needed, then thinned evenly to n.
     const g = Math.sqrt(area / (cw * cw) / (n * 1.25 * 0.866));
