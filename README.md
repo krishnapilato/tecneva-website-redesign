@@ -18,9 +18,9 @@ Funziona e si può mostrare al cliente; prima della 1.0 mancano le cose elencate
 
 ![Hero: "Ogni progetto trova le sue persone. Ogni persona, il suo progetto." accanto alla mappa a punti dell'Italia](docs/screenshots/02-hero.jpg)
 
-**I servizi.** Sei piani uno sopra l'altro; quello del servizio che stai leggendo si accende in arancio. Si scorre o si clicca sul nome del servizio.
+**I servizi.** I punti formano una cassetta degli attrezzi. Scorrendo o cliccando sul nome di un servizio, lo strumento in uso rientra e dalla cassetta esce quello del servizio selezionato.
 
-![Servizi: piani di punti sovrapposti, il terzo acceso in arancio, accanto all'elenco dei sei servizi](docs/screenshots/03-servizi.jpg)
+![Un microchip arancione emerge dalla cassetta degli attrezzi accanto alla voce Java/J2EE, .Net, Embedded](docs/screenshots/03-servizi.jpg)
 
 **Lavora con noi.** Da Novara partono le rotte verso Milano e Torino, le città delle posizioni aperte. Le righe con il “+” si espandono a tutto schermo per mostrare i dettagli.
 
@@ -73,6 +73,7 @@ Per aggiungere o togliere una posizione basta modificare l'elenco `positions`. P
 | Stili e colori                   | `src/styles/global.css`                        |
 | Scroll, scene, apertura          | `src/scripts/motion.ts`                        |
 | La mappa e le animazioni a punti | `src/scripts/world.ts`, `src/scripts/italy.ts` |
+| Cassetta e strumenti dei servizi | `src/scripts/toolbox.ts`                       |
 | Logo e favicon                   | `public/brand/`, `public/favicon*`             |
 
 Stack: [Astro](https://astro.build) 7 con output statico, [Tailwind CSS](https://tailwindcss.com) 4, [GSAP](https://gsap.com) 3 e [Lenis](https://lenis.darkroom.engineering) per lo scroll, font IBM Plex Sans ospitato sul sito. Niente framework JavaScript lato client.

@@ -1,4 +1,5 @@
 import { italyDots, project, PLACES, MAP_HALF_H, type Vec2 } from './italy';
+import { createToolbox } from './toolbox';
 
 interface WorldState {
   scene: number;
@@ -383,15 +384,14 @@ export function createWorld({
     ctx.globalAlpha = 1;
   }
 
-  // Give every dot a permanent address in the weave, on a service plane and in a traffic stream.
+  // The same points travel from the weave to the toolbox and on to the traffic streams.
   const hot = new Float32Array(n);
-  const columns = Math.round(Math.sqrt(n / layers));
+  const toolbox = createToolbox(n);
   const points = map.map((_, i) => {
     const layer = Math.floor((i * layers) / n);
     const start = Math.ceil((layer * n) / layers);
     const count = Math.ceil(((layer + 1) * n) / layers) - start;
     const j = i - start;
-    const row = Math.floor(j / columns);
     return {
       layer,
       j,
@@ -400,8 +400,6 @@ export function createWorld({
         map[i][0] - places.novara[0],
         map[i][1] - places.novara[1],
       ),
-      u: (j % columns) / (columns - 1) - 0.5,
-      v: row / Math.floor((count - 1) / columns) - 0.5,
       angle: (i / n) * Math.PI * 4,
       strand: i < n / 2 ? -1 : 1,
     };
@@ -436,33 +434,28 @@ export function createWorld({
       ctx.restore();
     }
 
-    const ring = weight(2),
-      stack = weight(3),
-      wave = weight(4);
-    const shape = ring + stack + wave;
+    // Keep the outlines intact until the service text begins to dissolve.
+    const kit = smooth(0.14, 0.86, weight(3));
+    const ring = state.scene > 2 && state.scene < 3 ? 1 - kit : weight(2);
+    const wave = state.scene > 3 && state.scene < 4 ? 1 - kit : weight(4);
+    const shape = ring + kit + wave;
     const narrow = compact();
     const cx = narrow
       ? w * 0.5
       : lerp(leftCenter(), rightCenter(), smooth(3.2, 3.8, state.scene));
-    const cy = narrow ? h * 0.258 : (h + barH()) / 2;
+    // Leave room between the fixed header and the list on short phones.
+    const clearance = narrow ? kit * Math.max(0, 80 - h * 0.133) : 0;
+    const cy = narrow ? h * 0.258 + clearance / 2 : (h + barH()) / 2;
     const size = narrow
-      ? Math.min(h * 0.287, w * 0.7)
+      ? Math.min(h * 0.287 - clearance, w * 0.7)
       : Math.min(w * 0.39, h * 0.58);
     const phase = now * 0.00036;
-    const rotation =
-      0.72 +
-      0.45 * (state.service / layers) +
-      0.12 * ptr.x +
-      0.05 * Math.sin(phase);
-    const ca = Math.cos(rotation),
-      sn = Math.sin(rotation);
     const lastLayer = layers - 1;
-    const active = Math.min(lastLayer, Math.floor(state.service));
+    if (kit) toolbox.update(state.service, kit, dt, phase, ptr.x, ptr.y);
     const origin = weight(1);
     const pulse = (now * 0.00017) % 0.75;
     const settled = clamp(state.scene - 6);
     const dim = 0.7 + 0.25 * settled - 0.34 * (origin + weight(5));
-    const sweep = state.service - active;
 
     // Project every point once.
     for (let i = 0; i < n; i++) {
@@ -498,10 +491,11 @@ export function createWorld({
       hot[i] = pulseLight;
       sa[i] = Math.min(1, sa[i] * (1 + 1.8 * pulseLight));
       if (!shape) continue;
-      const { layer, j, count, u, v, angle, strand } = points[i];
+      const { layer, j, count, angle, strand } = points[i];
       let px = 0,
         py = 0,
-        depth = 0;
+        depth = 0,
+        lit = 0;
       if (ring) {
         // Two inclined loops pass through each other. Each point winds around its loop's axis.
         const a = angle + phase * 0.42 + ptr.x * 0.2;
@@ -516,14 +510,13 @@ export function createWorld({
         depth += ring * (strand * y * 0.68 + z * 0.74);
         hot[i] += strand > 0 ? ring : 0;
       }
-      if (stack) {
-        const z = u * sn + v * ca;
-        const highlight = layer === active ? 1 : 0;
-        const scan = highlight * Math.exp(-65 * (sweep - u - 0.5) ** 2);
-        px += stack * (u * ca - v * sn) * 0.63;
-        py += stack * ((layer / lastLayer - 0.5) * 0.79 + z * 0.22);
-        depth += stack * (z * 0.16 + 0.075 * scan);
-        hot[i] += stack * highlight;
+      if (kit) {
+        px += kit * toolbox.x[i];
+        py += kit * toolbox.y[i];
+        depth += kit * toolbox.z[i];
+        const tray = toolbox.box[i];
+        lit = toolbox.opacity(i);
+        if (!tray || tray.orange) hot[i] += kit;
       }
       if (wave) {
         const t = j / (count - 1);
@@ -546,10 +539,9 @@ export function createWorld({
       sy[i] =
         lerp(sy[i], cy, shape) +
         size * (py * perspective + arc * 0.24 * Math.sin(angle));
-      const lit = layer === active ? 1 : layer < active ? 0.69 : 0.26;
       sa[i] = clamp(
         sa[i] * (1 - shape) +
-          (0.78 * ring + lit * stack + 0.81 * wave) * perspective,
+          (0.78 * ring + lit * kit + 0.81 * wave) * perspective,
       );
       if (!narrow && shape < 1) {
         const clear =
@@ -588,27 +580,20 @@ export function createWorld({
     strokeBuckets(segs, INK, 1, 0.45);
 
     // Only join neighbours once the new surface has taken shape.
-    const wire = smooth(0.76, 1, Math.max(stack, wave));
+    if (kit > 0.94) toolbox.draw(ctx, sx, sy, smooth(0.94, 1, kit), size);
+    const wire = smooth(0.76, 1, wave);
     if (wire > 0) {
       for (let k = 0; k < layers; k++) {
         const start = Math.ceil((k * n) / layers);
         const end = start + points[start].count;
-        const highlight = k === active;
+        const highlight = k === lastLayer;
         ctx.beginPath();
         for (let i = start; i < end; i++) {
-          const { j } = points[i];
-          if (j && (wave > 0.5 || j % columns)) {
-            ctx.moveTo(sx[i - 1], sy[i - 1]);
-            ctx.lineTo(sx[i], sy[i]);
-          }
-          if (stack > 0.5 && j >= columns) {
-            ctx.moveTo(sx[i - columns], sy[i - columns]);
-            ctx.lineTo(sx[i], sy[i]);
-          }
+          ctx.lineTo(sx[i], sy[i]);
         }
         ctx.strokeStyle = `rgb(${highlight ? ORANGE : INK})`;
         ctx.lineWidth = highlight ? 1.35 : 0.8;
-        ctx.globalAlpha = wire * (highlight ? 0.65 : k < active ? 0.27 : 0.11);
+        ctx.globalAlpha = wire * (highlight ? 0.65 : 0.27);
         ctx.stroke();
       }
     }

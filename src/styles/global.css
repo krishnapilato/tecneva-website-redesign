@@ -972,7 +972,18 @@ html:has(.sheet[open]) {
     font-size: min(4.4vw, 8svh);
   }
 }
-@media (max-height: 630px), (max-width: 345px) {
+@media (max-width: 599px) and (max-height: 630px), (max-width: 345px) {
+  .motion .services .stage {
+    padding-block: 42svh 1rem;
+  }
+  .motion .service-list {
+    margin-top: 0.75rem;
+  }
+  .motion .service-list h3 {
+    font-size: 0.9375rem;
+  }
+}
+@media (min-width: 600px) and (max-height: 560px) {
   .motion .services {
     --hold: 5svh;
   }

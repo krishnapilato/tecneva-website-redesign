@@ -148,13 +148,13 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       el.inert = opacity < 0.1;
     });
 
-    service =
+    const progress =
       band(y, stops[serviceIndex] + cross, stops[serviceIndex + 1]) *
       services.length;
-    const active = Math.min(services.length - 1, Math.floor(service));
+    service = Math.min(services.length - 1, Math.floor(progress));
     services.forEach((row, i) => {
-      row.classList.toggle('active', i === active);
-      buttons[i].setAttribute('aria-pressed', String(i === active));
+      row.classList.toggle('active', i === service);
+      buttons[i].setAttribute('aria-pressed', String(i === service));
     });
     signoff.style.opacity = String(smooth(band(end, 0.84, 0.98)));
     signoff.inert = end < 0.87;
