@@ -49,9 +49,9 @@ const it = {
     railLabel: 'Percorso della pagina',
   },
   hero: {
-    title: 'Ogni progetto trova le sue persone.',
-    second: 'Ogni persona, il suo progetto.',
-    meta: 'Software Development & Consulting. Novara, dal 2007.',
+    title: 'Ogni progetto trova le sue persone',
+    second: 'Ogni persona, il suo progetto',
+    meta: 'Software Development & Consulting · Novara, dal 2007',
   },
   about: {
     title: 'Novara,',
@@ -121,7 +121,7 @@ const it = {
     ],
   },
   careers: {
-    title: 'Il prossimo progetto può essere il tuo.',
+    title: 'Il prossimo progetto può essere il tuo',
     lead: 'A Milano e Torino cerchiamo persone che sviluppano software e firmware, testano sistemi e gestiscono reti.',
     p1: 'Lavorare in Tecneva significa far parte di una società attenta alla crescita professionale ed economica dei propri collaboratori, perché sa che il suo valore sono le persone. Il management chiede molto, ma nulla che non chieda a se stesso.',
     p2: 'Per questo abbiamo preparato percorsi di carriera tecnica e commerciale per i nostri dipendenti.',
@@ -146,7 +146,7 @@ const it = {
     careerAsk: 'Chiedi informazioni dettagliate sui percorsi di carriera scrivendo a',
   },
   contact: {
-    title: 'Parliamone.',
+    title: 'Parliamone',
     details: 'Sedi e dati societari',
     doors: [
       { who: 'Per un progetto o una consulenza', key: 'sales' },
@@ -193,9 +193,9 @@ const en: Copy = {
     railLabel: 'Page route',
   },
   hero: {
-    title: 'Every project finds its people.',
-    second: 'Every person finds their project.',
-    meta: 'Software Development & Consulting. Novara, Italy, since 2007.',
+    title: 'Every project finds its people',
+    second: 'Every person finds their project',
+    meta: 'Software Development & Consulting · Novara, Italy, since 2007',
   },
   about: {
     title: 'Novara,',
@@ -265,7 +265,7 @@ const en: Copy = {
     ],
   },
   careers: {
-    title: 'The next project could be yours.',
+    title: 'The next project could be yours',
     lead: 'In Milan and Turin we’re looking for people who develop software and firmware, test systems and manage networks.',
     p1: 'Working at Tecneva means being part of a company that cares about the professional and financial growth of its people, because it knows its value is its people. Management asks a lot, but nothing it does not ask of itself.',
     p2: 'That is why we have designed technical and commercial career paths for our employees.',
@@ -290,7 +290,7 @@ const en: Copy = {
     careerAsk: 'For detailed information on career paths, write to',
   },
   contact: {
-    title: 'Let’s talk.',
+    title: 'Let’s talk',
     details: 'Offices and company details',
     doors: [
       { who: 'For a project or consultancy', key: 'sales' },

@@ -54,6 +54,8 @@ Stato del prodotto: **beta** (17 dicembre 2026).
 
 **Cosa comporta.** Le icone sono disegni a linea (dalla libreria Lucide) dentro `Icon.astro`. Per aggiungerne una si copia il tracciato lì.
 
+**Aggiornato il 18/12.** Le tessere restano, ma piatte: niente sfumatura, riflessi o ombra sul simbolo, e non si sollevano più al passaggio del mouse. Grafite per le righe normali, arancio scuro per quella commerciale. Il lucido faceva concorrenza alla mappa, che è l'unico elemento ricco della pagina.
+
 ## 7. La mappa disegnata a mano in 2D, niente WebGL
 
 **Deciso il 16/12.** Punti, collegamenti e forme sono disegnati su un `canvas` 2D con una prospettiva calcolata a mano (`world.ts`).

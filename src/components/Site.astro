@@ -18,7 +18,7 @@ const stations = Object.entries(t.nav.stations);
 const mail = (address: string, subject?: string) =>
   `mailto:${address}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 const p = t.network.places;
-// macOS-style tiles: one glyph per contact door.
+// Flat icon tiles: one glyph per contact door.
 const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person', info: 'info' };
 ---
 
@@ -133,13 +133,13 @@ const doorIcons: Record<string, IconName> = { sales: 'briefcase', jobs: 'person'
           </p>
           <Sheet id="scheda-isarflow" title={t.products.more} close={t.nav.close}>
             <ul>{t.products.uses.map((u) => <li>{u}</li>)}</ul>
-            <a href={contacts.isarflow} target="_blank" rel="noopener">{t.products.links.site} ↗</a>
+            <a href={contacts.isarflow} target="_blank" rel="noopener">{t.products.links.site}<Icon name="external" /></a>
           </Sheet>
           <Sheet id="scheda-partner" title={t.products.partnersTitle} close={t.nav.close}>
             <p>{t.products.partnersLead}</p>
             {t.products.partners.map((partner) => (
               <div>
-                <h3><a href={partner.url} target="_blank" rel="noopener">{partner.name} ↗</a></h3>
+                <h3><a href={partner.url} target="_blank" rel="noopener">{partner.name}<Icon name="external" /></a></h3>
                 <p>{partner.p}</p>
               </div>
             ))}

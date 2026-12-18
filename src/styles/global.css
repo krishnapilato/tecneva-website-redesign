@@ -130,13 +130,14 @@ p { margin: 0; }
 /* Language: a two-way segmented control, the current language raised, so EN no longer floats alone. */
 .lang { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-ground); box-shadow: inset 0 0 0 1px var(--line); }
 .lang-item {
-  display: grid; place-items: center; min-width: 36px; height: 30px; box-sizing: border-box; padding: 0 8px; border-radius: 7px;
+  display: grid; place-items: center; min-width: 36px; height: 34px; box-sizing: border-box; padding: 0 8px; border-radius: 7px;
   color: var(--color-grey); font-size: 0.8125rem; font-weight: 600; text-decoration: none;
   transition: color 200ms var(--ease-out), background-color 200ms var(--ease-out);
 }
 .lang-item.is-current { background: var(--color-card); color: var(--color-ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(21 23 26 / 0.12); }
 a.lang-item:hover { color: var(--color-ink); }
-.bar .btn { height: 44px; box-sizing: border-box; padding: 0 18px; }
+/* Same height as the language control (34 + 2 × 3), so the two sit on one line. */
+.bar .btn { height: 40px; box-sizing: border-box; padding: 0 16px; }
 
 .btn {
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -152,21 +153,20 @@ a.lang-item:hover { color: var(--color-ink); }
   .btn-accent:hover { background: #ff7a26; }
 }
 
-/* macOS-style icon tiles, as in System Settings: a squircle with a soft top-lit gradient and a white glyph.
-   Graphite by default, orange on the one row that matters (the service being read, the sales door). */
+/* Icon tiles on the contact rows: a flat squircle with a white glyph. Graphite by default, orange on the sales door,
+   the one row that matters. No gloss, no inner highlight: the tile is a marker, not an object. */
 .tile {
   flex: none; display: inline-grid; place-items: center;
   width: 32px; height: 32px; border-radius: 26%;
   color: #fff;
-  background: linear-gradient(180deg, #62666c, #3b3e43);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(21 23 26 / 0.22), 0 3px 8px -3px rgb(21 23 26 / 0.3);
+  background: var(--color-ink-soft);
   transition: filter 200ms var(--ease-out);
 }
 @supports (corner-shape: squircle) {
   .tile { border-radius: 50%; corner-shape: squircle; }
 }
-.tile .icon { stroke-width: 2; filter: drop-shadow(0 0.5px 0.5px rgb(0 0 0 / 0.25)); }
-.tile-orange { background: linear-gradient(180deg, #ff8a3d, #f05800); }
+.tile .icon { stroke-width: 2; }
+.tile-orange { background: var(--color-orange-deep); }
 
 /* The rail is quiet until someone looks for a particular stop. */
 .rail { position: fixed; left: -100vw; z-index: 40; }
@@ -186,7 +186,7 @@ a.lang-item:hover { color: var(--color-ink); }
 .rail [aria-current] .rail-dot { outline: 1px solid var(--color-orange); outline-offset: 4px; }
 .rail-label {
   position: absolute; left: 100%; padding: 6px 12px; white-space: nowrap;
-  font-size: 0.85rem; background: var(--color-ground); opacity: 0; pointer-events: none;
+  font-size: 0.875rem; background: var(--color-ground); opacity: 0; pointer-events: none;
 }
 .rail a:is(:hover, :focus-visible) .rail-label { opacity: 1; }
 
@@ -205,9 +205,9 @@ a.lang-item:hover { color: var(--color-ink); }
 .copy { width: min(41vw, 46rem); }
 .reverse .copy { justify-self: end; }
 .eyebrow {
-  display: flex; align-items: center; gap: 1rem;
-  font: 550 clamp(.75rem, .84vw, .875rem)/1.45 var(--font-sans);
-  text-transform: uppercase; letter-spacing: .13em; color: var(--color-ink-soft);
+  display: flex; align-items: center; gap: 16px;
+  font: 500 clamp(.875rem, .9vw, .9375rem)/1.45 var(--font-sans);
+  color: var(--color-ink-soft);
   margin-bottom: clamp(1.25rem, 3.4svh, 2.5rem);
 }
 .eyebrow::before { content: ''; width: 2.6rem; height: 1px; background: var(--color-orange); flex: none; }
@@ -223,7 +223,7 @@ a.lang-item:hover { color: var(--color-ink); }
 .hero h1, .hero-second { font-size: clamp(2.25rem, min(3.8vw, 7svh), 4.75rem); }
 .hero-second { color: var(--color-orange-deep); margin-top: .13em; }
 .about h2:not(.eyebrow) { font-size: clamp(3rem, min(5.2vw, 9svh), 6.5rem); }
-.about em { display: block; color: var(--color-orange-deep); font-style: normal; font-weight: 370; }
+.about em { display: block; color: var(--color-orange-deep); font-style: normal; font-weight: 400; }
 .lead {
   margin-top: clamp(1.25rem, 3svh, 2rem);
   max-width: 41ch; color: var(--color-ink-soft);
@@ -231,8 +231,8 @@ a.lang-item:hover { color: var(--color-ink); }
   line-height: 1.6;
 }
 .lead + .lead { color: var(--color-ink); margin-top: .8em; }
-.links { display: flex; flex-wrap: wrap; gap: .75rem 1.6rem; margin-top: 1.5rem; font-size: .94rem; }
-.links a, .signoff a, .positions span { display: inline-flex; gap: .45rem; align-items: center; }
+.links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 1.5rem; font-size: .875rem; }
+.links a, .signoff a, .positions span, .sheet-body a:has(.icon) { display: inline-flex; gap: 8px; align-items: center; }
 .links a:first-child, .positions span, .copy a:hover, .signoff a:hover { color: var(--color-orange-ink); }
 /* The product's primary action is a button like the header one; the brochure stays a quiet link beside it. */
 .links a.btn, .links a.btn:hover { color: var(--color-ink); text-decoration: none; }
@@ -242,14 +242,13 @@ a.lang-item:hover { color: var(--color-ink); }
 .more {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%;
   border-top: 1px solid var(--line); padding: 1rem 0; cursor: pointer;
-  color: var(--color-ink); font: 520 1rem/1.4 var(--font-sans); text-align: left;
+  color: var(--color-ink); font: 500 1rem/1.4 var(--font-sans); text-align: left;
   transition: color 200ms var(--ease-out);
 }
 .more:first-of-type { margin-top: clamp(1.5rem, 4svh, 3rem); }
 .more:last-of-type { border-bottom: 1px solid var(--line); }
-.more-mark { color: var(--color-orange-deep); font: 350 1.6rem/1 var(--font-sans); transition: transform 300ms var(--ease-out); }
+.more-mark { color: var(--color-orange-deep); font: 400 1.6rem/1 var(--font-sans); }
 .more:hover { color: var(--color-orange-ink); }
-.more:hover .more-mark { transform: rotate(90deg); }
 
 /* The sheet: slides in from the right edge over a soft dimming, scrolls inside itself with no visible scrollbar,
    and slides back out on close (allow-discrete keeps it rendered for the exit). */
@@ -298,32 +297,32 @@ a.lang-item:hover { color: var(--color-ink); }
 .sheet-body > :nth-child(2) { animation-delay: 60ms; }
 .sheet-body > :nth-child(n + 3) { animation-delay: 120ms; }
 .positions a {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 12px 0;
   border-bottom: 1px solid var(--line); text-decoration: none;
 }
-.positions span { font-size: .84rem; }
+.positions span { font-size: .875rem; }
 .doors { margin-top: 2rem; }
 .doors li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
 .doors a {
   flex: 1; min-width: 0;
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 16px;
-  padding: .9rem 0; text-decoration: none;
+  padding: 16px 0; text-decoration: none;
 }
 .doors .tile { grid-area: 1 / 1 / 3; width: 40px; height: 40px; }
-.doors span:not(.tile) { grid-column: 2; color: var(--color-grey); font-size: .84rem; }
-.doors strong { grid-column: 2; font: 500 clamp(1.15rem, 1.6vw, 1.75rem)/1.25 var(--font-display); letter-spacing: -.015em; }
+.doors span:not(.tile) { grid-column: 2; color: var(--color-grey); font-size: .875rem; }
+.doors strong { grid-column: 2; font: 500 clamp(1.15rem, 1.6vw, 1.75rem)/1.25 var(--font-display); }
 .doors a > svg { grid-area: 1 / 3 / 3; color: var(--color-orange-deep); }
 .contact .more:first-of-type { margin-top: 0; }
-.addresses { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); font-size: .9rem; }
-.legal { font-size: .82rem; overflow-wrap: anywhere; }
-.signoff { display: flex; align-items: center; justify-content: space-between; font-size: .9rem; }
+.addresses { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); font-size: .875rem; }
+.legal { font-size: .8125rem; overflow-wrap: anywhere; }
+.signoff { display: flex; align-items: center; justify-content: space-between; font-size: .875rem; }
 .signoff svg { rotate: -90deg; color: var(--color-orange-deep); }
 .motion .bar-logo, .motion .rail { transition: opacity .25s, visibility .25s; }
 .closing .rail:not(:focus-within) { visibility: hidden; opacity: 0 !important; }
 .finale .stage { min-height: 0; padding-block: 3rem; }
 
 .service-list { margin-top: 2rem; }
-.service-list h3 { font-size: clamp(1.1rem, min(1.6vw, 3svh), 1.75rem); letter-spacing: -.015em; font-weight: 500; }
+.service-list h3 { font-size: clamp(1.1rem, min(1.6vw, 3svh), 1.75rem); font-weight: 500; }
 .service-list p { max-width: 48ch; font-size: clamp(.95rem, 1vw, 1.0625rem); color: var(--color-ink-soft); line-height: 1.6; }
 .service-list li + li { margin-top: 1rem; }
 
@@ -344,10 +343,11 @@ a.lang-item:hover { color: var(--color-ink); }
 .motion .services { --hold: 260svh; }
 .motion .service-list { display: grid; grid-template-columns: 1fr; }
 .motion .service-list li { display: contents; }
-.motion .service-list h3 { color: #858b93; line-height: 1.34; padding: .1em 0; }
+/* Both states are body-sized text, so both clear 4.5:1 on the ground: the original site's grey and the deep orange. */
+.motion .service-list h3 { color: var(--color-grey); line-height: 1.34; padding: .1em 0; }
 .motion .service-list button { cursor: pointer; letter-spacing: inherit; text-align: left; }
 .motion .service-list button:hover { color: var(--color-ink); }
-.motion .service-list .active h3 { color: var(--color-orange-deep); }
+.motion .service-list .active h3 { color: var(--color-orange-ink); }
 .motion .service-list p { pointer-events: none; grid-area: var(--description) / 1; opacity: 0; padding-top: 1.15rem; border-top: 1px solid var(--line); margin-top: 1.25rem; }
 .motion .service-list .active p { opacity: 1; pointer-events: auto; }
 
@@ -364,20 +364,20 @@ a.lang-item:hover { color: var(--color-ink); }
     background: linear-gradient(transparent, var(--color-ground) 2rem);
   }
   .motion .finale .stage { padding-block: 0 5svh; }
-  .eyebrow { font-size: .7rem; letter-spacing: .1em; gap: .7rem; margin-bottom: 1rem; }
+  .eyebrow { font-size: .8125rem; gap: 12px; margin-bottom: 1rem; }
   .eyebrow::before { width: 1.5rem; }
   .copy h1, .copy h2:not(.eyebrow), .hero-second { font-size: clamp(1.75rem, min(7.4vw, 5svh), 2.75rem); }
   .about h2:not(.eyebrow) { font-size: clamp(2.1rem, 9vw, 3.25rem); }
   .about em { display: inline; }
   .lead { font-size: 1rem; margin-top: 1rem; }
-  .more { padding: .72rem 0; font-size: .925rem; }
+  .more { padding: 12px 0; font-size: .9375rem; }
   .service-list, .doors, .more:first-of-type { margin-top: 1.1rem; }
   .contact .more:first-of-type { margin-top: 0; }
   .service-list h3 { font-size: clamp(1rem, min(4.4vw, 2.4svh), 1.3rem); }
-  .service-list p, .links { font-size: .9rem; }
-  .motion .service-list p { margin-top: .75rem; padding-top: .75rem; }
-  .doors a { padding: .6rem 0; }
-  .signoff { font-size: .78rem; }
+  .service-list p, .links { font-size: .875rem; }
+  .motion .service-list p { margin-top: 12px; padding-top: 12px; }
+  .doors a { padding: 12px 0; }
+  .signoff { font-size: .8125rem; }
 }
 @media (max-width: 370px) {
   .bar .btn svg { display: none; }
@@ -407,9 +407,8 @@ html:not(.motion) .hero .copy { padding-block: 10svh; }
 /* ---------- Micro-interactions ----------
    Each one confirms what the pointer or finger is on, then settles: a colour, a few pixels, a press. Nothing loops,
    only transform, opacity and colour change, and reduced motion keeps the colour changes without the travel. */
-.btn-accent { box-shadow: 0 1px 2px rgb(21 23 26 / 0.15); transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.btn-accent { box-shadow: 0 1px 2px rgb(21 23 26 / 0.15); }
 .links a svg, .positions a svg, .doors a > svg, .signoff a svg { transition: transform 240ms var(--ease-out), translate 240ms var(--ease-out); }
-.tile { transition: transform 240ms var(--ease-out), filter 200ms var(--ease-out); }
 .doors strong, .positions a { transition: color 200ms var(--ease-out); }
 .doors a:active, .positions a:active, .service-list button:active, .copy-mail:active { transform: scale(0.98); }
 
@@ -426,14 +425,11 @@ html:not(.motion) .hero .copy { padding-block: 10svh; }
 .copy-mail.is-done .icon:nth-of-type(2) { display: block; }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn-accent:hover { box-shadow: 0 8px 18px -8px rgb(21 23 26 / 0.45); }
   .doors a:hover strong, .positions a:hover { color: var(--color-orange-ink); }
   .doors a:hover .tile { filter: brightness(1.08); }
   .copy-mail:hover { color: var(--color-ink); border-color: rgb(21 23 26 / 0.28); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .btn-accent:hover { transform: translateY(-1px); }
-  .doors a:hover .tile { transform: translateY(-2px) scale(1.06); }
   .doors a:hover > svg, .positions a:hover svg, .links a:hover svg { transform: translateX(4px); }
   .signoff a:hover svg { translate: 0 -3px; } /* translate, not transform: the arrow is rotated, so transform would move it sideways */
 }
