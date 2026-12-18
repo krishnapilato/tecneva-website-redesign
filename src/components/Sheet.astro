@@ -1,7 +1,4 @@
 ---
-// Long content opens in a side sheet instead of growing the scene, so every scene stays one viewport tall.
-// Native popover: opens, light-dismisses and closes on Esc without any script. data-lenis-prevent lets the wheel
-// scroll the sheet itself instead of the page behind it.
 import Icon from './Icon.astro';
 
 interface Props {
@@ -13,33 +10,125 @@ interface Props {
 const { id, title, close } = Astro.props;
 ---
 
-<button type="button" class="more" popovertarget={id}>
+<button
+  type="button"
+  class="more"
+  commandfor={id}
+  command="show-modal"
+  aria-haspopup="dialog"
+>
   {title}
   <span class="more-mark" aria-hidden="true">
     +
   </span>
 </button>
-<div
+<dialog
   class="sheet"
   id={id}
-  popover
   data-lenis-prevent
-  role="dialog"
   aria-labelledby={`${id}-title`}
 >
-  <div class="sheet-head">
-    <h2 id={`${id}-title`}>{title}</h2>
-    <button
-      type="button"
-      class="sheet-close"
-      popovertarget={id}
-      popovertargetaction="hide"
-      aria-label={close}
-    >
-      <Icon name="close" size={20} />
-    </button>
+  <div class="sheet-content">
+    <div class="sheet-head">
+      <h2 id={`${id}-title`}>{title}</h2>
+      <button
+        type="button"
+        class="sheet-close"
+        commandfor={id}
+        command="close"
+        aria-label={close}
+      >
+        <Icon name="close" size={28} />
+      </button>
+    </div>
+    <div class="sheet-body">
+      <slot />
+    </div>
   </div>
-  <div class="sheet-body">
-    <slot />
-  </div>
-</div>
+</dialog>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLDialogElement>('.sheet').forEach((sheet) => {
+    const row = sheet.previousElementSibling as HTMLButtonElement;
+    const content = sheet.querySelector('.sheet-content')!;
+    const title = sheet.querySelector('h2')!;
+    const close = sheet.querySelector<HTMLButtonElement>('.sheet-close')!;
+    const body = sheet.querySelector('.sheet-body')!;
+    let animations: Animation[] = [];
+    let closing = false;
+
+    // Measure both ways so resizing or scrolling a long dialog still returns to the row.
+    function transition(opening: boolean) {
+      const { top, right, bottom, left, height } = row.getBoundingClientRect();
+      const mask = `inset(${top}px ${innerWidth - right}px ${innerHeight - bottom}px ${left}px)`;
+      const button = close.getBoundingClientRect();
+      const mark = row.querySelector('.more-mark')!.getBoundingClientRect();
+      const x = left - title.getBoundingClientRect().left;
+      const y = top + height / 2 - button.top - button.height / 2;
+      const markX = mark.left + mark.width / 2 - button.left - button.width / 2;
+      const scale =
+        parseFloat(getComputedStyle(row).fontSize) /
+        parseFloat(getComputedStyle(title).fontSize);
+      const timing: KeyframeAnimationOptions = {
+        duration: opening ? 560 : 440,
+        direction: opening ? 'normal' : 'reverse',
+        easing: 'cubic-bezier(.65, 0, .25, 1)',
+      };
+      return [
+        sheet.animate({ clipPath: [mask, 'inset(0px)'] }, timing),
+        content.animate({ transform: [`translateY(${y}px)`, 'none'] }, timing),
+        title.animate(
+          {
+            transform: [`translateX(${x}px) scale(${scale})`, 'none'],
+            color: [getComputedStyle(row).color, getComputedStyle(title).color],
+          },
+          timing,
+        ),
+        close.animate(
+          {
+            transform: [
+              `translateX(${markX}px) rotate(-45deg) scale(.7)`,
+              'none',
+            ],
+          },
+          timing,
+        ),
+        body.animate({ opacity: [0, 0, 1] }, timing),
+      ];
+    }
+
+    row.addEventListener('click', (event) => {
+      event.preventDefault();
+      sheet.showModal();
+      sheet.scrollTop = 0;
+      if (!reduced.matches) animations = transition(true);
+    });
+
+    function dismiss(event: Event) {
+      event.preventDefault();
+      if (closing) return;
+      closing = true;
+      const finish = () => {
+        sheet.close();
+        row.focus({ preventScroll: true });
+        animations = [];
+        closing = false;
+      };
+      if (reduced.matches) return finish();
+      if (animations[0]?.playState === 'running') {
+        animations.forEach((animation) => animation.reverse());
+      } else {
+        animations = transition(false);
+      }
+      animations[0].onfinish = finish;
+    }
+
+    sheet.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') dismiss(event);
+    });
+    sheet.addEventListener('cancel', dismiss);
+    close.addEventListener('click', dismiss);
+  });
+</script>

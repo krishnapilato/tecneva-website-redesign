@@ -345,9 +345,9 @@ const doorIcons: Record<string, IconName> = {
             </div>
             <p class="legal">
               {t.contact.company}. {t.contact.legal.vat} {contacts.vat}.{' '}
-              {t.contact.legal.rea} {contacts.rea}.{t.contact.legal.sdi}{' '}
+              {t.contact.legal.rea} {contacts.rea}. {t.contact.legal.sdi}{' '}
               {contacts.sdi}. {t.contact.legal.pec}{' '}
-              <a href={mail(contacts.pec)}>{contacts.pec}</a>.
+              <a href={mail(contacts.pec)}>{contacts.pec}</a>.{' '}
               {t.contact.legal.fax} {contacts.fax}.{' '}
               <a href={contacts.linkedin} target="_blank" rel="noopener">
                 LinkedIn

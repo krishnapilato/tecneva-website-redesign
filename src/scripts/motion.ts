@@ -61,7 +61,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
   // While a sheet is open it scrolls itself (data-lenis-prevent); the scene behind it holds still.
   $$('.sheet').forEach((sheet) =>
     sheet.addEventListener(
-      'toggle',
+      'beforetoggle',
       (e) => {
         if ((e as ToggleEvent).newState === 'open') lenis.stop();
         else lenis.start();
