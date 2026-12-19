@@ -1,46 +1,38 @@
-function smooth(from: number, to: number, value: number) {
-  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-}
-
-// The dialog is revealed from its row outwards. Only its clip moves, so the text
-// never stretches and focus and scroll position survive, even closing mid-read.
+// Expand the glass from the trigger, bringing the text in as the panel settles.
 export function genie(sheet: HTMLDialogElement, row: HTMLButtonElement) {
-  const { top, right, bottom, left } = row.getBoundingClientRect();
-  const { width, height } = sheet.getBoundingClientRect();
   const surface = sheet.querySelector<HTMLElement>('.sheet-window')!;
   const content = sheet.querySelector<HTMLElement>('.sheet-content')!;
+  const from = row.getBoundingClientRect();
+  const to = surface.getBoundingClientRect();
+  const x = from.left - to.left + (from.width - to.width) / 2;
+  const y = from.top - to.top + (from.height - to.height) / 2;
+  const origin = `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+  const timing = { duration: 480, fill: 'backwards' } as const;
+  const hidden = { opacity: 0, transform: 'translateY(12px)' };
+  const animations = [
+    surface.animate([{ transform: origin }, { transform: 'none' }], {
+      ...timing,
+      easing: 'cubic-bezier(.22, .85, .25, 1)',
+    }),
+    sheet.animate([{ opacity: 0 }, { opacity: 1, offset: 0.6 }], timing),
+    content.animate(
+      [hidden, { ...hidden, offset: 0.32 }, { opacity: 1, transform: 'none' }],
+      timing,
+    ),
+  ];
 
-  function draw(t: number) {
-    const gap = 1 - smooth(0, 1, t);
-    // Square on the row and at full screen, softly rounded in between.
-    const radius = 28 * Math.sin(Math.PI * t);
-    surface.style.clipPath = `inset(${top * gap}px ${(width - right) * gap}px ${(height - bottom) * gap}px ${left * gap}px round ${radius}px)`;
-    surface.style.opacity = String(smooth(0, 0.18, t));
-    content.style.opacity = String(smooth(0.3, 0.75, t));
-    sheet.style.setProperty('--shade', String(smooth(0.04, 0.5, t)));
-  }
-
-  let frame = 0;
-  let progress = 1;
-  function play(opening: boolean, done: () => void) {
-    cancelAnimationFrame(frame);
-    const start = opening ? 0 : progress;
-    const time = performance.now();
-    const tick = (now: number) => {
-      const t = start + Math.max(0, now - time) / (opening ? 600 : -500);
-      if (opening ? t >= 1 : t <= 0) {
-        surface.style.clipPath = surface.style.opacity = '';
-        content.style.opacity = '';
-        sheet.style.removeProperty('--shade');
-        done();
-        return;
-      }
-      progress = t;
-      draw(t);
-      frame = requestAnimationFrame(tick);
+  let started = false;
+  return (opening: boolean, done: () => void) => {
+    animations[0].onfinish = () => {
+      animations.forEach((animation) => animation.cancel());
+      done();
     };
-    tick(time);
-  }
-  return play;
+    if (!opening) {
+      for (const animation of animations) {
+        if (!started) animation.currentTime = timing.duration;
+        animation.playbackRate = -1.4;
+      }
+    }
+    started = true;
+  };
 }

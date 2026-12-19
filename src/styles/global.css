@@ -186,7 +186,7 @@ p {
 
 /* ---------- Chrome ---------- */
 
-/* A plain white bar, as on a consulting site: logo, language, one action. */
+/* The same moulded surface catches light along the lower lip of each recess. */
 .bar {
   position: fixed;
   inset: 0 0 auto;
@@ -197,54 +197,84 @@ p {
   height: var(--bar-h);
   box-sizing: border-box;
   padding: 0 var(--inset);
-  background: var(--color-card);
-  box-shadow: 0 1px 0 var(--line);
+  background: linear-gradient(#fafbfc, #e8ebef);
+  box-shadow:
+    inset 0 -1px 1px white,
+    0 1px 0 var(--line);
+}
+.bar-logo,
+.lang,
+.bar .btn {
+  height: 44px;
+  border-radius: 15px;
+  background: linear-gradient(165deg, #e3e7ed, #f3f5f7);
+  box-shadow:
+    inset 2px 3px 5px #35486136,
+    inset -2px -2px 4px #fff,
+    0 2px 2px #fff,
+    0 -1px 1px #44567117;
+  transition:
+    box-shadow 240ms var(--ease-out),
+    transform 200ms var(--ease-out);
 }
 .bar-logo {
   display: flex;
   align-items: center;
+  padding: 0 16px;
 }
 .bar-logo img {
   display: block;
   width: 8.5rem;
   height: auto;
+  mix-blend-mode: multiply;
 }
 .bar-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
 }
-/* Language: a two-way segmented control, as tall as the button beside it. */
 .lang {
   display: inline-flex;
-  padding: 4px;
-  border-radius: 8px;
-  background: var(--color-ground);
-  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 5px;
 }
 .lang-item {
   display: grid;
   place-items: center;
-  min-width: 36px;
-  height: 32px;
+  min-width: 40px;
   box-sizing: border-box;
   padding: 0 8px;
-  border-radius: 4px;
-  color: var(--color-grey);
+  border-radius: 10px;
+  color: var(--color-ink-soft);
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
   transition:
     color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
+    transform 200ms var(--ease-out);
 }
 .lang-item.is-current {
-  background: var(--color-card);
   color: var(--color-ink);
-  box-shadow: 0 0 0 1px var(--line);
+  font-weight: 600;
+  box-shadow:
+    inset 1px 1px 2px #34486566,
+    inset -1px -1px 1px #fff,
+    0 1px 1px #fff;
 }
-a.lang-item:hover {
-  color: var(--color-ink);
+.bar .btn {
+  gap: 8px;
+  color: var(--color-orange-ink);
+  font-weight: 650;
+  text-shadow: 0 1px white;
+}
+.bar a:is(.bar-logo, .btn):is(:hover, :focus-visible, :active) {
+  box-shadow:
+    inset 2px 4px 7px #35486152,
+    inset -2px -2px 3px white,
+    0 2px 3px white,
+    0 -1px 1px #44567126;
+}
+a.lang-item:is(:hover, :focus-visible) {
+  color: var(--color-orange-ink);
 }
 .btn {
   display: inline-flex;
@@ -441,13 +471,12 @@ a.lang-item:hover {
 .links a:hover {
   text-decoration: underline;
 }
-/* The product's primary action is a button like the header one; the brochure stays a quiet link beside it. */
 .links a.btn {
   color: var(--color-ink);
   text-decoration: none;
 }
 
-/* The row is also the starting rectangle for the full-screen dialog. */
+/* The row is also the starting rectangle for the dialog. */
 .more {
   display: flex;
   justify-content: space-between;
@@ -482,6 +511,8 @@ html:has(.sheet[open]) {
   overflow: hidden;
 }
 .sheet {
+  --edge: clamp(12px, 4vmin, 48px);
+  --pad: clamp(18px, 4vw, 48px);
   position: fixed;
   inset: 0;
   margin: 0;
@@ -490,22 +521,35 @@ html:has(.sheet[open]) {
   height: 100dvh;
   max-height: none;
   border: 0;
-  padding: 0;
+  padding: var(--edge);
   overflow: clip;
-  background: transparent;
-  color: var(--color-ink-soft);
+  background:
+    radial-gradient(ellipse at 9% 12%, #ff924d8c, transparent 53%),
+    radial-gradient(ellipse at 95% 90%, #779aff91, transparent 54%), #64708a30;
+  backdrop-filter: blur(10px) saturate(145%);
+  color: #343c47;
   line-height: 1.6;
 }
+.sheet[open] {
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+}
 .sheet::backdrop {
-  background: rgb(21 23 26 / 30%);
-  opacity: var(--shade, 0);
+  background: transparent;
 }
 .sheet-window {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 0 var(--gutter);
-  background: var(--color-card);
+  width: min(100%, 52rem);
+  max-height: 100%;
+  min-width: 0;
+  border: 1px solid #ffffffcf;
+  border-radius: clamp(22px, 4vmin, 36px);
+  background: linear-gradient(135deg, #ffffffeb, #ffffffa6 55%, #f6faffc4);
+  backdrop-filter: blur(22px) saturate(130%);
+  box-shadow:
+    inset 0 2px 3px white,
+    inset 0 -2px 5px #ffffffbf,
+    0 24px 64px -16px #28375547;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-top: 7rem;
@@ -515,10 +559,7 @@ html:has(.sheet[open]) {
   display: none;
 }
 .sheet-content {
-  flex: none;
-  width: min(100%, 46rem);
-  margin: auto;
-  padding-block: clamp(0.5rem, 3svh, 2rem) clamp(2rem, 6svh, 4rem);
+  padding-bottom: var(--pad);
 }
 .sheet-head {
   position: sticky;
@@ -528,8 +569,9 @@ html:has(.sheet[open]) {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding-block: clamp(1rem, 2.5svh, 1.75rem);
-  background: var(--color-card);
+  padding: clamp(1rem, 3svh, 2rem) var(--pad);
+  /* Keep scrolled text from showing through the pinned title. */
+  background: linear-gradient(110deg, #ffefe2, #fcfcfe);
   border-bottom: 1px solid var(--line);
 }
 .sheet-head h2 {
@@ -544,8 +586,11 @@ html:has(.sheet[open]) {
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -12px; /* the cross, not its touch area, sits on the column edge */
-  border-radius: 8px;
+  border-radius: 50%;
+  background: #ffffffa6;
+  box-shadow:
+    inset 0 1px 2px white,
+    0 2px 8px #3843661f;
   flex: none;
   color: var(--color-ink-soft);
   cursor: pointer;
@@ -555,8 +600,8 @@ html:has(.sheet[open]) {
     transform 160ms var(--ease-out);
 }
 .sheet-close:hover {
-  background: var(--color-ground);
-  color: var(--color-ink);
+  background: white;
+  color: var(--color-orange-ink);
 }
 .sheet-close:active {
   transform: scale(0.97);
@@ -565,7 +610,7 @@ html:has(.sheet[open]) {
 .sheet-body {
   display: grid;
   gap: 1rem;
-  padding-top: clamp(1.25rem, 3svh, 2rem);
+  padding: clamp(1.25rem, 3svh, 2rem) var(--pad) 0;
   font-size: clamp(1rem, 1.25vw, 1.125rem);
   overflow-wrap: anywhere;
 }
@@ -583,7 +628,7 @@ html:has(.sheet[open]) {
   margin: 0;
 }
 .sheet-body li::marker {
-  color: var(--color-grey);
+  color: var(--color-orange);
 }
 .sheet-body li + li {
   margin-top: 0.5em;
@@ -801,11 +846,18 @@ html:has(.sheet[open]) {
   .bar-logo img {
     width: min(26vw, 7rem);
   }
+  .bar-logo {
+    padding: 0 10px;
+  }
+  .lang-item {
+    min-width: 34px;
+  }
   .bar-actions {
-    gap: 12px;
+    gap: 8px;
   }
   .bar .btn {
-    padding: 0 12px;
+    gap: 5px;
+    padding: 0 10px;
     font-size: 0.8125rem;
   }
   .copy,
@@ -888,6 +940,14 @@ html:has(.sheet[open]) {
     font-size: 0.8125rem;
   }
 }
+@media (max-width: 370px) {
+  .bar {
+    padding-inline: 12px;
+  }
+  .bar .icon {
+    display: none;
+  }
+}
 @media (max-height: 740px), (max-width: 360px) {
   .motion .services .lead {
     display: none;
@@ -959,8 +1019,7 @@ html:not(.motion) .hero .copy {
   padding-block: 10svh;
 }
 
-/* ---------- Feedback ----------
-   A colour on hover, a small press. Nothing travels and nothing loops. */
+/* ---------- Feedback ---------- */
 .doors strong,
 .copy-contact,
 .positions :is(a, span) {
@@ -977,5 +1036,56 @@ html:not(.motion) .hero .copy {
   .positions a:hover,
   .positions a:hover span {
     color: var(--color-orange-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .icon,
+  .bar-logo img,
+  .rail-dot,
+  .rail-label,
+  .motion .service-list h3 {
+    transition:
+      transform 320ms var(--ease-out),
+      opacity 200ms ease,
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+  .bar-logo:hover img,
+  a.lang-item:hover {
+    transform: scale(1.04);
+  }
+  .bar a:active {
+    transform: scale(0.96);
+  }
+  .bar .btn:is(:hover, :focus-visible) .icon {
+    transform: translateY(-2px) rotate(-12deg);
+  }
+  .rail-label {
+    transform: translateX(-6px);
+  }
+  .rail a:is(:hover, :focus-visible) .rail-label {
+    transform: none;
+  }
+  .rail a:hover .rail-dot {
+    transform: scale(1.3);
+  }
+  .more:is(:hover, :focus-visible) .icon {
+    transform: rotate(90deg) scale(1.2);
+  }
+  .sheet-close:hover .icon {
+    transform: rotate(90deg);
+  }
+  .links a:hover .icon,
+  .sheet-body a:hover .icon {
+    transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar a,
+  .lang,
+  .btn,
+  .sheet-close {
+    transition: none;
   }
 }

@@ -22,7 +22,7 @@ Funziona e si può mostrare al cliente; prima della 1.0 mancano le cose elencate
 
 ![Un microchip arancione emerge dalla cassetta degli attrezzi accanto alla voce Java/J2EE, .Net, Embedded](docs/screenshots/03-servizi.jpg)
 
-**Lavora con noi.** Da Novara partono le rotte verso Milano e Torino, le città delle posizioni aperte. Le righe con il “+” si espandono a tutto schermo per mostrare i dettagli.
+**Lavora con noi.** Da Novara partono le rotte verso Milano e Torino, le città delle posizioni aperte. Le righe con il “+” si espandono per mostrare i dettagli.
 
 ![Lavora con noi: rotte arancio da Novara verso Milano e Torino, con le voci "Posizioni aperte" e "Come si cresce in Tecneva"](docs/screenshots/04-lavora-con-noi.jpg)
 
@@ -30,7 +30,7 @@ Funziona e si può mostrare al cliente; prima della 1.0 mancano le cose elencate
 
 ## Come funziona, in due righe
 
-È **una pagina per lingua** (`/` in italiano, `/en/` in inglese). Le scene si dissolvono una nell'altra mentre scorri. Gli approfondimenti si aprono in una finestra modale a tutto schermo. La pagina resta ferma mentre scorri il testo. Con Esc o la “×” la finestra si richiude sulla riga di partenza.
+È **una pagina per lingua** (`/` in italiano, `/en/` in inglese). Le scene si dissolvono una nell'altra mentre scorri. Gli approfondimenti si aprono in una finestra semitrasparente. La pagina sullo sfondo resta ferma mentre scorri il testo. Con Esc, la “×” o un clic sullo sfondo la finestra si richiude sulla riga di partenza.
 
 Non ci sono form: per contattare Tecneva si scrive o si telefona, con un pulsante per copiare l'indirizzo email. Nessun dato raccolto, nessun cookie.
 
@@ -63,18 +63,18 @@ Per aggiungere o togliere una posizione basta modificare l'elenco `positions`. P
 
 ## Dove sta cosa
 
-| Cosa                             | Dove                                           |
-| -------------------------------- | ---------------------------------------------- |
-| Testi, contatti, posizioni       | `src/content/site.ts`                          |
-| La pagina                        | `src/components/Site.astro`                    |
-| Modali a tutto schermo           | `src/components/Sheet.astro`                   |
-| Icone                            | `src/components/Icon.astro`                    |
-| `<head>`, SEO, dati strutturati  | `src/layouts/Base.astro`                       |
-| Stili e colori                   | `src/styles/global.css`                        |
-| Scroll, scene, apertura          | `src/scripts/motion.ts`                        |
-| La mappa e le animazioni a punti | `src/scripts/world.ts`, `src/scripts/italy.ts` |
-| Cassetta e strumenti dei servizi | `src/scripts/toolbox.ts`                       |
-| Logo e favicon                   | `public/brand/`, `public/favicon*`             |
+| Cosa                             | Dove                                                 |
+| -------------------------------- | ---------------------------------------------------- |
+| Testi, contatti, posizioni       | `src/content/site.ts`                                |
+| La pagina                        | `src/components/Site.astro`                          |
+| Modali e animazione di apertura  | `src/components/Sheet.astro`, `src/scripts/genie.ts` |
+| Icone                            | `src/components/Icon.astro`                          |
+| `<head>`, SEO, dati strutturati  | `src/layouts/Base.astro`                             |
+| Stili e colori                   | `src/styles/global.css`                              |
+| Scroll, scene, apertura          | `src/scripts/motion.ts`                              |
+| La mappa e le animazioni a punti | `src/scripts/world.ts`, `src/scripts/italy.ts`       |
+| Cassetta e strumenti dei servizi | `src/scripts/toolbox.ts`                             |
+| Logo e favicon                   | `public/brand/`, `public/favicon*`                   |
 
 Stack: [Astro](https://astro.build) 7 con output statico, [Tailwind CSS](https://tailwindcss.com) 4, [GSAP](https://gsap.com) 3 e [Lenis](https://lenis.darkroom.engineering) per lo scroll, font IBM Plex Sans ospitato sul sito. Niente framework JavaScript lato client.
 

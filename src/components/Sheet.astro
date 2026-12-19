@@ -90,6 +90,9 @@ const { id, title, close } = Astro.props;
       if (event.key === 'Escape') dismiss(event);
     });
     sheet.addEventListener('cancel', dismiss);
+    sheet.addEventListener('click', (event) => {
+      if (event.target === sheet) dismiss(event);
+    });
     close.addEventListener('click', dismiss);
   });
 </script>
